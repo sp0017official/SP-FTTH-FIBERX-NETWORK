@@ -1,9 +1,9 @@
 const tabs = [
   { id: "admin", label: "Admin", adminOnly: true },
-  { id: "server", label: "Server", adminOnly: true },
-  { id: "clients", label: "Clients", adminOnly: true },
-  { id: "profile", label: "Profile", adminOnly: true },
-  { id: "portal", label: "Portal", adminOnly: false },
+  { id: "server", label: "Server Roadmap", adminOnly: true },
+  { id: "clients", label: "Clients & Billing", adminOnly: true },
+  { id: "profile", label: "Client Profile", adminOnly: true },
+  { id: "portal", label: "User Portal", adminOnly: false },
   { id: "contact", label: "Contact", adminOnly: false }
 ];
 
@@ -11,8 +11,13 @@ let activeTab = "admin";
 
 function renderNav() {
   const isAdmin = state.session?.role === "admin";
-  document.getElementById("nav").innerHTML = tabs
-    .filter(t => isAdmin || !t.adminOnly)
+  const visibleTabs = tabs.filter(t => isAdmin || !t.adminOnly);
+  const current = visibleTabs.find(t => t.id === activeTab) || visibleTabs[0];
+  if (current) {
+    activeTab = current.id;
+    document.getElementById("currentPageTitle").textContent = current.label;
+  }
+  document.getElementById("nav").innerHTML = visibleTabs
     .map(t => {
       const cls = t.id === activeTab ? "active" : "";
       return `<button class="${cls}" onclick="switchTab('${t.id}')">${t.label}</button>`;
@@ -40,15 +45,15 @@ function renderAdmin() {
   const liveMbps = state.clients.reduce((sum, c) => sum + Number(c.mbps || 0), 0);
 
   document.getElementById("kpis").innerHTML = `
-    <div class="stat-box s-cyan"><div class="muted">Total Clients</div><div class="kpi-val">${total}</div></div>
-    <div class="stat-box s-green"><div class="muted">Paid / Due</div><div class="kpi-val">${paid} / ${total - paid}</div></div>
-    <div class="stat-box s-red"><div class="muted">Pending Dues</div><div class="kpi-val">₹${dueAmt}</div></div>
-    <div class="stat-box s-purple"><div class="muted">Live Load</div><div class="kpi-val">${liveMbps} Mbps</div></div>
+    <div class="stat-box"><div class="muted">Total Clients</div><div class="kpi-val">${total}</div></div>
+    <div class="stat-box"><div class="muted">Paid / Due</div><div class="kpi-val">${paid} / ${total - paid}</div></div>
+    <div class="stat-box"><div class="muted">Pending Dues</div><div class="kpi-val">₹${dueAmt}</div></div>
+    <div class="stat-box"><div class="muted">Live Load</div><div class="kpi-val">${liveMbps} Mbps</div></div>
   `;
 
   document.getElementById("liveUsageList").innerHTML = state.clients.map(c => `
     <div>
-      <div class="modal-head">
+      <div class="modal-head" style="margin-bottom:2px">
         <strong>${esc(c.name)}</strong>
         <span class="muted">${c.mbps} Mbps · ${c.usageGb} GB</span>
       </div>
@@ -58,10 +63,10 @@ function renderAdmin() {
 
   document.getElementById("issuesList").innerHTML = state.issues.length
     ? state.issues.map(i =>
-        `<div class="stat-box s-amber">
+        `<div class="stat-box">
           <strong>${esc(i.client)}</strong>
           <span class="muted">(${esc(i.time)})</span>
-          <div>${esc(i.text)}</div>
+          <div style="margin-top:4px">${esc(i.text)}</div>
         </div>`
       ).join("")
     : `<p class="muted">No open issues.</p>`;
@@ -76,7 +81,7 @@ function renderServer() {
       <td><strong>${esc(c.name)}</strong></td>
       <td><code>${esc(c.routerIp || "Not set")}</code></td>
       <td>${c.mbps} Mbps</td>
-      <td><button class="btn-cyan" onclick="openRouter('${esc(c.name)}', '${esc(c.routerIp)}')">Open</button></td>
+      <td><button class="btn-secondary" onclick="openRouter('${esc(c.name)}', '${esc(c.routerIp)}')">Open</button></td>
     </tr>
   `).join("");
 }
@@ -85,7 +90,7 @@ function renderClients() {
   document.getElementById("clientRows").innerHTML = state.clients.map(c => {
     const dueBtns = c.status !== "paid"
       ? `<button class="ok" onclick="sendReminder('${c.id}','wa')">WA</button>
-         <button class="btn-cyan" onclick="sendReminder('${c.id}','sms')">SMS</button>`
+         <button class="btn-secondary" onclick="sendReminder('${c.id}','sms')">SMS</button>`
       : "";
     return `
       <tr>
@@ -94,8 +99,8 @@ function renderClients() {
         <td><span class="badge ${c.status}">${c.status.toUpperCase()}</span></td>
         <td><code>${esc(c.userId)}</code> / <code>${esc(c.pass)}</code></td>
         <td class="row-actions">
-          <button class="btn-amber" onclick="togglePaid('${c.id}')">${c.status === "paid" ? "Due" : "Paid"}</button>
-          <button class="btn-purple" onclick="viewProfile('${c.id}')">View</button>
+          <button class="btn-secondary" onclick="togglePaid('${c.id}')">${c.status === "paid" ? "Due" : "Paid"}</button>
+          <button class="btn-secondary" onclick="viewProfile('${c.id}')">View</button>
           ${dueBtns}
           <button class="danger" onclick="deleteClient('${c.id}')">Del</button>
         </td>
@@ -108,7 +113,7 @@ function renderProfile() {
   const c = state.clients.find(x => x.id === state.selectedClientId) || state.clients[0];
   if (!c) return;
   document.getElementById("profileCard").innerHTML = `
-    <h3>👤 ${esc(c.name)}</h3>
+    <h3>${esc(c.name)}</h3>
     <p>Phone: ${esc(c.phone)} | Plan: ${esc(c.plan)} (₹${c.fee})</p>
     <p>Status: <span class="badge ${c.status}">${c.status.toUpperCase()}</span></p>
     <p>Router: <code>${esc(c.routerIp)}</code></p>
@@ -123,7 +128,7 @@ function renderPortal() {
     : state.clients[0];
   if (!u) return;
   document.getElementById("portalProfile").innerHTML = `
-    <h3>🏠 My Subscription</h3>
+    <h3>My Subscription</h3>
     <p><strong>${esc(u.name)}</strong></p>
     <p>Plan: ${esc(u.plan)} (₹${u.fee}/mo)</p>
     <p>Status: <span class="badge ${u.status}">${u.status.toUpperCase()}</span></p>
