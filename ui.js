@@ -75,7 +75,6 @@ function renderAdmin() {
 function renderServer() {
   document.getElementById("onuUrl").value = state.coreRouters.onu;
   document.getElementById("r15Url").value = state.coreRouters.r15;
-  document.getElementById("apCount").textContent = state.clients.length;
   document.getElementById("serverClientRows").innerHTML = state.clients.map(c => `
     <tr>
       <td><strong>${esc(c.name)}</strong></td>
