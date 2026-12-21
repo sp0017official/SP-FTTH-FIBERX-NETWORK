@@ -11,17 +11,12 @@
   <meta name="theme-color" content="#0f172a" />
 </head>
 <body>
-  <!-- LOADING SPLASH SCREEN -->
+  <!-- LOADING SPLASH SCREEN (ISOLATED FOLDER) -->
   <div id="splash" class="splash">
-    <div class="splash-card">
-      <img src="./IMG_20261222_011330.png" alt="SP FiberX" class="splash-logo"
-           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-      <div class="logo-fallback splash-fallback" style="display:none;">SP</div>
-      <h2 class="splash-title">SP FiberX</h2>
-      <p class="splash-sub">FTTH Broadband • Suman Patra</p>
-      <div class="loader-bar"><div class="loader-fill"></div></div>
-      <p class="splash-status">Loading operations console...</p>
-      <button type="button" class="btn-secondary" style="margin-top:14px" onclick="hideSplash()">Skip</button>
+    <div class="splash-card" style="width:min(600px,95vw);padding:0;">
+      <iframe src="./splash/index.html" title="SP FiberX Boot Screen"
+              style="width:100%;height:460px;border:0;border-radius:14px;background:#070b12;"></iframe>
+      <button type="button" class="btn-secondary" style="margin-top:10px" onclick="hideSplash()">Skip</button>
     </div>
   </div>
 
@@ -178,7 +173,7 @@
       </div>
     </section>
 
-    <footer class="thanks-footer">
+    <footer id="thanksFooter" class="thanks-footer hidden">
       <p><strong>Thank you for choosing SP FiberX FTTH Broadband.</strong></p>
       <p class="bn">SP FiberX-এর সাথে থাকার জন্য ধন্যবাদ।</p>
       <p class="muted">Suman Patra • +919883665402 • info.spfiberx@gmail.com</p>
