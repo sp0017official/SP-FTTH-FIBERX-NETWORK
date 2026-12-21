@@ -84,7 +84,6 @@ function renderServer() {
       <td><button class="btn-secondary" onclick="openRouter('${esc(c.name)}', '${esc(c.routerIp)}')">Open</button></td>
     </tr>
   `).join("");
-  if (typeof fxSyncServerTelemetry === "function") fxSyncServerTelemetry();
 }
 
 function renderClients() {
