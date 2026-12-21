@@ -29,12 +29,69 @@ body {
   background-size: auto, auto, auto, 28px 28px, 28px 28px;
 }
 
+/* SPLASH LOADING SCREEN */
+.splash {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at center, #0e1a3a 0%, #050814 72%);
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+.splash-hide {
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
+.splash-card { text-align: center; padding: 24px; max-width: 320px; width: 100%; }
+.splash-ring {
+  width: 96px; height: 96px; margin: 0 auto 14px;
+  border-radius: 50%; padding: 4px; overflow: hidden;
+  background: conic-gradient(var(--cyan), var(--purple), var(--green), var(--cyan));
+  animation: spinRing 2.2s linear infinite;
+  display: flex; align-items: center; justify-content: center;
+}
+.splash-logo, .splash-fallback {
+  width: 88px; height: 88px; max-width: 88px; max-height: 88px;
+  border-radius: 50%; object-fit: cover; background: #050814;
+  animation: counterSpin 2.2s linear infinite;
+}
+.splash-title { margin: 6px 0 4px; font-size: 1.7rem; letter-spacing: 0.6px; }
+.splash-title span {
+  background: linear-gradient(90deg, var(--cyan), var(--purple), var(--green));
+  -webkit-background-clip: text; color: transparent;
+}
+.splash-sub { color: var(--muted); font-size: 0.84rem; margin: 0 0 18px; }
+.loader-bar {
+  height: 6px; width: 100%; background: rgba(255,255,255,0.08);
+  border-radius: 999px; overflow: hidden;
+}
+.loader-fill {
+  height: 100%; width: 45%;
+  background: linear-gradient(90deg, var(--cyan), var(--purple), var(--green));
+  border-radius: 999px;
+  animation: loadSlide 1.3s ease-in-out infinite;
+}
+.splash-status { color: var(--cyan); font-size: 0.8rem; margin-top: 10px; opacity: 0.85; }
+
+@keyframes spinRing { to { transform: rotate(360deg); } }
+@keyframes counterSpin { to { transform: rotate(-360deg); } }
+@keyframes loadSlide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.fade-in { animation: fadeUp 0.35s ease; }
+.pulse { animation: pulseGlow 1.6s ease-in-out infinite; }
+
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   background: rgba(34, 211, 238, 0.12);
   color: var(--cyan);
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 2px 6px; border-radius: 6px;
   border: 1px solid rgba(34, 211, 238, 0.25);
 }
 
@@ -53,26 +110,19 @@ header {
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 900;
-  font-size: 1.2rem;
-  letter-spacing: 0.6px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 900; font-size: 1.2rem; letter-spacing: 0.6px;
 }
 .brand span {
   background: linear-gradient(90deg, var(--cyan), var(--purple), var(--green));
-  -webkit-background-clip: text;
-  color: transparent;
+  -webkit-background-clip: text; color: transparent;
 }
-.logo-img {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--cyan);
+.logo-img, .logo-fallback {
+  width: 34px; height: 34px; max-width: 34px; max-height: 34px;
+  border-radius: 50%; object-fit: cover; border: 2px solid var(--cyan);
   box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
-  background: #fff;
+  background: #0b1329; color: var(--cyan);
+  align-items: center; justify-content: center; font-size: 1.1rem;
 }
 
 .chip {
@@ -130,10 +180,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 16px; }
 .two { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
 
 .card {
-  background: var(--panel);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--border);
-  border-radius: 14px; padding: 15px;
+  background: var(--panel); backdrop-filter: blur(10px);
+  border: 1px solid var(--border); border-radius: 14px; padding: 15px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
 .card h3 { margin-top: 0; font-size: 0.96rem; letter-spacing: 0.4px; }
@@ -195,6 +243,14 @@ th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid rgba(148,
   box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
   transition: width 0.35s ease;
 }
+
+.thanks-footer {
+  margin-top: 22px; padding: 16px; text-align: center;
+  border-top: 1px solid var(--border);
+  background: rgba(12, 20, 42, 0.55); border-radius: 14px;
+}
+.thanks-footer p { margin: 4px 0; }
+.thanks-footer .bn { color: var(--cyan); font-size: 0.92rem; }
 
 .modal-bg {
   position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
