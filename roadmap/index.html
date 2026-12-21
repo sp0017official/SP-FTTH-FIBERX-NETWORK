@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SP FiberX — Animated Server Roadmap</title>
+  <style>
+    :root {
+      --bg: #0f141c;
+      --panel: #161d29;
+      --card: #1a2332;
+      --border: #2a364d;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --yellow: #facc15;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 14px; font-size: 0.8rem; color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .dot.g { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.y { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+    .dot.b { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+
+    .canvas {
+      position: relative;
+      background: #0b0f16
+        linear-gradient(to right, rgba(148,163,184,0.07) 1px, transparent 1px) 0 0 / 20px 20px,
+        linear-gradient(to bottom, rgba(148,163,184,0.07) 1px, transparent 1px) 0 0 / 20px 20px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 44px 18px 22px; overflow: hidden;
+    }
+    #wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    .play-btn {
+      position: absolute; top: 12px; right: 12px; z-index: 4;
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .grid {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 54px 24px; align-items: end;
+    }
+    #card-mcb { grid-column: 3; grid-row: 2; }
+    #card-ramesh { grid-column: 2; grid-row: 2; }
+    #card-ananya { grid-column: 1; grid-row: 2; }
+
+    .node {
+      position: relative; background: linear-gradient(180deg, #212c3f, #131a24);
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer;
+    }
+    .node.active { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(56,189,248,0.25), 0 0 18px rgba(56,189,248,0.35); }
+    .ant { position: absolute; top: -22px; left: 0; right: 0; display: flex; justify-content: space-evenly; pointer-events: none; }
+    .ant i { display: block; width: 5px; height: 22px; background: #475569; border-radius: 3px 3px 0 0; transform: rotate(-6deg); }
+    .ant i:nth-child(even) { transform: rotate(6deg); }
+    .title { font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; }
+    .leds { display: flex; gap: 7px; margin-bottom: 8px; }
+    .led { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 1.2s infinite; }
+    .led.y { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+    .led.b { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+    .led.off { background: var(--red); box-shadow: 0 0 7px var(--red); animation: none; }
+    .ports { display: flex; gap: 6px; margin-bottom: 8px; }
+    .port { width: 22px; height: 16px; border-radius: 3px; background: #090d14; border: 1.5px solid var(--yellow); }
+    .port.sc { border-color: var(--blue); display: grid; place-items: center; }
+    .port.sc::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+    .meta { text-align: center; font-size: 0.76rem; color: var(--blue); font-family: ui-monospace, monospace; background: rgba(15,20,28,0.7); padding: 4px; border-radius: 6px; }
+    .node.down .meta { color: #f87171; }
+
+    .wire-lan { fill: none; stroke: var(--blue); stroke-width: 3; stroke-dasharray: 8 6; animation: dash 0.8s linear infinite; }
+    .wire-fiber { fill: none; stroke: var(--yellow); stroke-width: 3.5; stroke-dasharray: 10 6; animation: dash 0.65s linear infinite; }
+    .wire-cut { stroke: var(--red) !important; stroke-dasharray: 4 6 !important; animation: none !important; }
+    .paused .wire-lan, .paused .wire-fiber, .paused .led { animation-play-state: paused !important; }
+    .peak .wire-lan { animation-duration: 0.35s; }
+    .peak .wire-fiber { animation-duration: 0.28s; }
+
+    @keyframes dash { to { stroke-dashoffset: -28; } }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .panel {
+      margin-top: 12px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; display: grid; gap: 12px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .stat small { color: var(--muted); display: block; font-size: 0.72rem; }
+    .stat strong { font-size: 1rem; font-family: ui-monospace, monospace; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    select, .pill {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; cursor: pointer;
+    }
+    .pills { display: flex; gap: 6px; }
+    .pill.active { background: var(--blue); color: #0b0f16; font-weight: 700; border-color: var(--blue); }
+    .pill.active[data-m="peak"] { background: var(--yellow); border-color: var(--yellow); }
+    .pill.active[data-m="cut"] { background: var(--red); color: #fff; border-color: var(--red); }
+
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; gap: 36px; }
+      #card-mcb, #card-ramesh, #card-ananya { grid-column: auto; grid-row: auto; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="legend">
+    <span><i class="dot g"></i>Power / Link</span>
+    <span><i class="dot y"></i>Optical Fiber</span>
+    <span><i class="dot b"></i>Gigabit Ethernet</span>
+  </div>
+
+  <div class="canvas" id="canvas">
+    <button class="play-btn" id="playBtn" onclick="togglePlay()">II Pause</button>
+    <svg id="wires"></svg>
+
+    <div class="grid">
+      <div class="node active" id="card-onu" data-k="onu" onclick="pick('onu')">
+        <div class="title">Digisol ONU</div>
+        <div class="leds"><span class="led"></span><span class="led b"></span><span class="led y"></span></div>
+        <div class="ports"><span class="port sc"></span><span class="port"></span><span class="port"></span></div>
+        <div class="meta">192.168.1.1</div>
+      </div>
+
+      <div class="node" id="card-r15" data-k="r15" onclick="pick('r15')">
+        <div class="ant"><i></i><i></i><i></i><i></i></div>
+        <div class="title">D-Link R15</div>
+        <div class="leds"><span class="led"></span><span class="led b"></span><span class="led y"></span></div>
+        <div class="ports"><span class="port"></span><span class="port"></span><span class="port"></span></div>
+        <div class="meta">192.168.1.254</div>
+      </div>
+
+      <div class="node" id="card-mca" data-k="mca" onclick="pick('mca')">
+        <div class="title">Media Conv A</div>
+        <div class="leds"><span class="led"></span><span class="led y" id="led-mca"></span><span class="led b"></span></div>
+        <div class="ports"><span class="port sc"></span><span class="port"></span></div>
+        <div class="meta">L2 Bridge</div>
+      </div>
+
+      <div class="node" id="card-mcb" data-k="mcb" onclick="pick('mcb')">
+        <div class="title">Media Conv B</div>
+        <div class="leds"><span class="led"></span><span class="led y"></span><span class="led b"></span></div>
+        <div class="ports"><span class="port sc"></span><span class="port"></span></div>
+        <div class="meta">L2 Bridge</div>
+      </div>
+
+      <div class="node" id="card-ramesh" data-k="ramesh" onclick="pick('ramesh')">
+        <div class="ant"><i></i><i></i></div>
+        <div class="title">Ramesh Das</div>
+        <div class="leds"><span class="led"></span><span class="led b"></span><span class="led y"></span></div>
+        <div class="ports"><span class="port"></span><span class="port"></span><span class="port"></span></div>
+        <div class="meta">192.168.1.101</div>
+      </div>
+
+      <div class="node" id="card-ananya" data-k="ananya" onclick="pick('ananya')">
+        <div class="ant"><i></i><i></i></div>
+        <div class="title">Ananya Roy</div>
+        <div class="leds"><span class="led"></span><span class="led b"></span><span class="led y"></span></div>
+        <div class="ports"><span class="port"></span><span class="port"></span><span class="port"></span></div>
+        <div class="meta">192.168.1.102</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="stats">
+      <div class="stat"><small>Selected Node</small><strong id="sName">Digisol ONU</strong></div>
+      <div class="stat"><small>Router / AP IP</small><strong id="sIp">192.168.1.1</strong></div>
+      <div class="stat"><small>Live Speed</small><strong id="sSpd" style="color:var(--green)">92.0 Mbps</strong></div>
+    </div>
+    <div class="controls">
+      <select id="sel" onchange="pick(this.value)">
+        <option value="onu">Digisol ONU (192.168.1.1)</option>
+        <option value="r15">D-Link R15 (192.168.1.254)</option>
+        <option value="mca">Media Conv A (L2 Bridge)</option>
+        <option value="mcb">Media Conv B (L2 Bridge)</option>
+        <option value="ramesh">Ramesh Das (192.168.1.101)</option>
+        <option value="ananya">Ananya Roy (192.168.1.102)</option>
+      </select>
+      <div class="pills">
+        <button class="pill active" data-m="normal" onclick="setMode('normal')">Normal</button>
+        <button class="pill" data-m="peak" onclick="setMode('peak')">Peak Load</button>
+        <button class="pill" data-m="cut" onclick="setMode('cut')">Link Test</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const info = {
+      onu: { name: "Digisol ONU", ip: "192.168.1.1", n: 92.0, p: 148.5, down: false },
+      r15: { name: "D-Link R15", ip: "192.168.1.254", n: 92.0, p: 148.5, down: false },
+      mca: { name: "Media Conv A", ip: "L2 Bridge", n: 92.0, p: 148.5, down: false },
+      mcb: { name: "Media Conv B", ip: "L2 Bridge", n: 92.0, p: 148.5, down: true },
+      ramesh: { name: "Ramesh Das", ip: "192.168.1.101", n: 55.0, p: 88.4, down: true },
+      ananya: { name: "Ananya Roy", ip: "192.168.1.102", n: 37.0, p: 60.1, down: true }
+    };
+    const links = [
+      ["card-onu", "card-r15", "lan"],
+      ["card-r15", "card-mca", "lan"],
+      ["card-mca", "card-mcb", "fiber"],
+      ["card-mcb", "card-ramesh", "lan"],
+      ["card-ramesh", "card-ananya", "lan"]
+    ];
+    let cur = "onu", mode = "normal", playing = true;
+
+    function pick(k) {
+      cur = k;
+      document.getElementById("sel").value = k;
+      document.querySelectorAll(".node").forEach(el => el.classList.toggle("active", el.dataset.k === k));
+      const d = info[k];
+      document.getElementById("sName").textContent = d.name;
+      document.getElementById("sIp").textContent = d.ip;
+      const spd = document.getElementById("sSpd");
+      if (mode === "cut" && d.down) {
+        spd.textContent = "0.0 Mbps (Offline)";
+        spd.style.color = "var(--red)";
+      } else {
+        spd.textContent = (mode === "peak" ? d.p : d.n).toFixed(1) + " Mbps";
+        spd.style.color = "var(--green)";
+      }
+    }
+
+    function setMode(m) {
+      mode = m;
+      const c = document.getElementById("canvas");
+      c.classList.toggle("peak", m === "peak");
+      document.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.m === m));
+      const cut = m === "cut";
+      document.getElementById("led-mca").className = cut ? "led off" : "led y";
+      ["mcb", "ramesh", "ananya"].forEach(k => {
+        const el = document.getElementById("card-" + k);
+        el.classList.toggle("down", cut);
+        el.querySelectorAll(".led").forEach((l, i) => { if (i > 0) l.classList.toggle("off", cut); });
+      });
+      pick(cur);
+      draw();
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      document.getElementById("canvas").classList.toggle("paused", !playing);
+      document.getElementById("playBtn").textContent = playing ? "II Pause" : "▶ Play";
+      draw();
+    }
+
+    function draw() {
+      const svg = document.getElementById("wires");
+      const cr = document.getElementById("canvas").getBoundingClientRect();
+      svg.innerHTML = "";
+      const ns = "http://www.w3.org/2000/svg";
+      links.forEach(([a, b, t], i) => {
+        const ra = document.getElementById(a).getBoundingClientRect();
+        const rb = document.getElementById(b).getBoundingClientRect();
+        const x1 = ra.left - cr.left + ra.width / 2, y1 = ra.top - cr.top + ra.height / 2;
+        const x2 = rb.left - cr.left + rb.width / 2, y2 = rb.top - cr.top + rb.height / 2;
+        const p = document.createElementNS(ns, "path");
+        const cut = mode === "cut" && (t === "fiber" || a === "card-mcb" || a === "card-ramesh");
+        p.setAttribute("d", `M ${x1} ${y1} L ${x2} ${y2}`);
+        p.setAttribute("id", "w" + i);
+        p.setAttribute("class", (t === "fiber" ? "wire-fiber" : "wire-lan") + (cut ? " wire-cut" : ""));
+        svg.appendChild(p);
+        if (!cut && playing) {
+          const dot = document.createElementNS(ns, "circle");
+          dot.setAttribute("r", t === "fiber" ? "4.5" : "3.5");
+          dot.setAttribute("fill", t === "fiber" ? "#fef08a" : "#bae6fd");
+          const am = document.createElementNS(ns, "animateMotion");
+          am.setAttribute("dur", mode === "peak" ? "0.7s" : "1.5s");
+          am.setAttribute("repeatCount", "indefinite");
+          am.setAttribute("begin", i * 0.2 + "s");
+          const mp = document.createElementNS(ns, "mpath");
+          mp.setAttribute("href", "#w" + i);
+          am.appendChild(mp); dot.appendChild(am); svg.appendChild(dot);
+        }
+      });
+    }
+
+    window.addEventListener("resize", draw);
+    setTimeout(draw, 80);
+  </script>
+</body>
+</html>
