@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SP FiberX — ISP Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">⚡ SP <span>FiberX</span></div>
+    <nav id="nav"></nav>
+    <div class="row-actions">
+      <span id="sessionLabel" class="chip"></span>
+      <button id="authBtn" class="btn-purple" onclick="openLogin()">Login</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ADMIN -->
+    <section id="tab-admin" class="grid">
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid two">
+        <div class="card card-cyan">
+          <h3>📡 Real-Time Data Usage</h3>
+          <div id="liveUsageList" class="grid"></div>
+        </div>
+        <div class="card card-amber">
+          <h3>🛠️ Client Issue Reports</h3>
+          <div id="issuesList" class="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVER ROADMAP -->
+    <section id="tab-server" class="grid hidden">
+      <div class="card card-cyan">
+        <h3>🌐 Fiber & AP Roadmap</h3>
+        <div class="topo">
+          <div class="node node-cyan">
+            <strong>Digisol ONU</strong>
+            <div class="muted">Home Fiber In</div>
+            <button class="btn-cyan" onclick="openRouter('Digisol ONU', state.coreRouters.onu)">Open Admin</button>
+          </div>
+          <div class="arrow">━━▶</div>
+          <div class="node node-purple">
+            <strong>D-Link R15</strong>
+            <div class="muted">Main Router</div>
+            <button class="btn-purple" onclick="openRouter('D-Link R15', state.coreRouters.r15)">Open Admin</button>
+          </div>
+          <div class="arrow">━━▶</div>
+          <div class="node node-amber">
+            <strong>Media Conv A</strong>
+            <div class="muted">TX Fiber</div>
+          </div>
+          <div class="arrow arrow-fiber">══ Fiber ══▶</div>
+          <div class="node node-amber">
+            <strong>Media Conv B</strong>
+            <div class="muted">RX Client Side</div>
+          </div>
+          <div class="arrow">━━▶</div>
+          <div class="node node-green">
+            <strong>Client APs</strong>
+            <div class="muted"><span id="apCount">0</span> Active Routers</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-purple">
+        <h3>🔑 Core Router URLs</h3>
+        <div class="grid two">
+          <label>Digisol ONU URL <input id="onuUrl" /></label>
+          <label>D-Link R15 URL <input id="r15Url" /></label>
+        </div>
+        <button class="primary" style="margin-top:12px" onclick="saveCoreRouters()">Save Router URLs</button>
+      </div>
+
+      <div class="card card-green">
+        <h3>🔗 Client Router Quick Login</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Client</th><th>Router / AP IP</th><th>Live Speed</th><th>Access</th></tr></thead>
+            <tbody id="serverClientRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section id="tab-clients" class="grid hidden">
+      <div class="card card-purple">
+        <h3>➕ Add New Client</h3>
+        <div class="grid two">
+          <input id="cName" placeholder="Client Name" />
+          <input id="cPhone" placeholder="Phone (91...)" />
+          <input id="cPlan" placeholder="Plan (e.g. 100 Mbps)" />
+          <input id="cFee" type="number" placeholder="Monthly Fee (₹)" />
+          <input id="cRouterIp" placeholder="AP URL (http://192.168.1.50)" />
+          <input id="cUserId" placeholder="Portal ID (sp103)" />
+          <input id="cPass" placeholder="Portal Password" />
+          <select id="cStatus"><option value="due">Due</option><option value="paid">Paid</option></select>
+        </div>
+        <div class="row-actions" style="margin-top:12px">
+          <button class="primary" onclick="addClient()">Create Client</button>
+          <button class="btn-cyan" onclick="exportJson()">Export JSON</button>
+          <button class="btn-amber" onclick="document.getElementById('importFile').click()">Import JSON</button>
+          <input id="importFile" type="file" accept=".json" class="hidden" onchange="importJson(event)" />
+        </div>
+      </div>
+
+      <div class="card card-cyan">
+        <h3>💳 Subscribers & Billing</h3>
+        <label class="muted">Message Language:
+          <select id="msgLang">
+            <option value="both">English + বাংলা</option>
+            <option value="en">English only</option>
+            <option value="bn">বাংলা only</option>
+          </select>
+        </label>
+        <div class="scroll" style="margin-top:10px">
+          <table>
+            <thead><tr><th>Client</th><th>Plan & Fee</th><th>Status</th><th>Login</th><th>Actions</th></tr></thead>
+            <tbody id="clientRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="tab-profile" class="grid hidden">
+      <div class="card card-cyan" id="profileCard"></div>
+    </section>
+
+    <!-- USER PORTAL -->
+    <section id="tab-portal" class="grid hidden">
+      <div class="grid two">
+        <div class="card card-green" id="portalProfile"></div>
+        <div class="card card-purple">
+          <h3>🚀 Wi-Fi Speed Test</h3>
+          <button class="primary" onclick="runSpeedTest()">Run Speed Test</button>
+          <div class="grid kpis" style="margin-top:14px">
+            <div class="stat-box s-cyan"><div class="muted">Download</div><div class="kpi-val" id="spDown">—</div></div>
+            <div class="stat-box s-purple"><div class="muted">Upload</div><div class="kpi-val" id="spUp">—</div></div>
+            <div class="stat-box s-green"><div class="muted">Ping</div><div class="kpi-val" id="spPing">—</div></div>
+            <div class="stat-box s-amber"><div class="muted">Packet Loss</div><div class="kpi-val" id="spLoss">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-amber">
+        <h3>📩 Report Issue to Admin</h3>
+        <textarea id="issueText" rows="3" placeholder="Slow speed, LOS red light, AP reboot needed..."></textarea>
+        <button class="primary" style="margin-top:10px" onclick="submitIssue()">Send Report</button>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="tab-contact" class="grid hidden">
+      <div class="card card-green">
+        <h3>📞 Contact — SP FiberX</h3>
+        <p><strong>Contact Person:</strong> Suman Patra</p>
+        <p><strong>Phone / WhatsApp:</strong> <a href="tel:+919883665402">+919883665402</a></p>
+        <p><strong>Email:</strong> <a href="mailto:info.spfiberx@gmail.com">info.spfiberx@gmail.com</a></p>
+        <div class="row-actions">
+          <a href="https://wa.me/919883665402" target="_blank"><button class="ok">WhatsApp</button></a>
+          <a href="sms:+919883665402"><button class="btn-cyan">Send SMS</button></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ROUTER MODAL -->
+  <div id="routerModal" class="modal-bg" onclick="if(event.target===this)closeModal('routerModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="routerModalTitle">Router Admin</h3>
+        <button class="danger" onclick="closeModal('routerModal')">Close</button>
+      </div>
+      <p class="muted">If blank due to HTTPS/router headers, tap Open Externally.</p>
+      <a id="routerDirectLink" target="_blank"><button class="primary">Open Externally</button></a>
+      <iframe id="routerFrame" class="router-frame"></iframe>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div id="loginModal" class="modal-bg" onclick="if(event.target===this)closeModal('loginModal')">
+    <div class="modal" style="max-width:380px">
+      <h3>🔐 Sign In</h3>
+      <p class="muted">Admin: <code>admin</code> / <code>admin123</code></p>
+      <div class="grid">
+        <input id="loginId" placeholder="User or Admin ID" />
+        <input id="loginPass" type="password" placeholder="Password" />
+        <button class="primary" onclick="doLogin()">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
