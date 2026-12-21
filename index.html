@@ -74,34 +74,7 @@
     <section id="tab-server" class="grid hidden">
       <div class="card">
         <h3>Fiber & AP Roadmap</h3>
-        <div class="topo">
-          <div class="node">
-            <strong>Digisol ONU</strong>
-            <div class="muted">Home Fiber In</div>
-            <button class="btn-secondary" onclick="openRouter('Digisol ONU', state.coreRouters.onu)">Open Admin</button>
-          </div>
-          <div class="arrow">→</div>
-          <div class="node">
-            <strong>D-Link R15</strong>
-            <div class="muted">Main Router</div>
-            <button class="btn-secondary" onclick="openRouter('D-Link R15', state.coreRouters.r15)">Open Admin</button>
-          </div>
-          <div class="arrow">→</div>
-          <div class="node">
-            <strong>Media Conv A</strong>
-            <div class="muted">TX Fiber</div>
-          </div>
-          <div class="arrow">═▶</div>
-          <div class="node">
-            <strong>Media Conv B</strong>
-            <div class="muted">RX Side</div>
-          </div>
-          <div class="arrow">→</div>
-          <div class="node">
-            <strong>Client APs</strong>
-            <div class="muted"><span id="apCount">0</span> Active</div>
-          </div>
-        </div>
+        <iframe src="./roadmap/index.html" title="Animated Server Roadmap" style="width:100%;height:680px;border:0;border-radius:10px;"></iframe>
       </div>
 
       <div class="card">
