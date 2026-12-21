@@ -1,4 +1,4 @@
-const CACHE_NAME = "sp-fiberx-v5";
+const CACHE_NAME = "sp-fiberx-v6";
 const ASSETS = [
   "./",
   "./index.html",
