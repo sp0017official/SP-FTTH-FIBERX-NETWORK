@@ -1,1491 +1,261 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SP FiberX — FTTH Network Server Roadmap</title>
-  <style>
-    :root {
-      --bg-main: #0f141c;
-      --bg-panel: #161d29;
-      --bg-card: #1c2433;
-      --bg-card-hover: #222c3f;
-      --border-subtle: #2a364d;
-      --border-active: #38bdf8;
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-
-      --accent-green: #22c55e;
-      --accent-yellow: #eab308;
-      --accent-blue: #38bdf8;
-      --accent-red: #ef4444;
-      --accent-fiber: #facc15;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 24px;
-    }
-
-    .app-container {
-      max-width: 1180px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    /* Header */
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.5px;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
-    }
-
-    .brand-title h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-title p {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
-
-    .system-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.12);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      transition: all 0.3s ease;
-    }
-
-    .system-badge.alert {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-
-    .system-badge .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 8px currentColor;
-      animation: blink 1.5s infinite;
-    }
-
-    /* Network Diagram Canvas */
-    .canvas-wrapper {
-      position: relative;
-      background-color: #0b0f16;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-      background-size: 20px 20px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 20px 28px 44px;
-      overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .canvas-topbar {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 40px;
-    }
-
-    .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 18px;
-      background: rgba(22, 29, 41, 0.85);
-      backdrop-filter: blur(6px);
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .legend-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    .legend-dot.green {
-      background: var(--accent-green);
-      box-shadow: 0 0 8px var(--accent-green);
-    }
-
-    .legend-dot.yellow {
-      background: var(--accent-yellow);
-      box-shadow: 0 0 8px var(--accent-yellow);
-    }
-
-    .legend-dot.blue {
-      background: var(--accent-blue);
-      box-shadow: 0 0 8px var(--accent-blue);
-    }
-
-    .play-pause-btn {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(28, 36, 51, 0.9);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .play-pause-btn:hover {
-      border-color: var(--accent-blue);
-      background: #243044;
-    }
-
-    .play-pause-btn svg {
-      width: 14px;
-      height: 14px;
-      fill: currentColor;
-    }
-
-    /* SVG Connection Layer */
-    #network-svg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .cable-bg {
-      fill: none;
-      stroke: rgba(15, 20, 28, 0.85);
-      stroke-width: 7;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .cable-lan {
-      fill: none;
-      stroke: var(--accent-blue);
-      stroke-width: 3;
-      stroke-dasharray: 8 6;
-      stroke-linecap: round;
-      filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.6));
-      animation: flowDash 0.8s linear infinite;
-    }
-
-    .cable-fiber {
-      fill: none;
-      stroke: var(--accent-fiber);
-      stroke-width: 3.5;
-      stroke-dasharray: 10 6;
-      stroke-linecap: round;
-      filter: drop-shadow(0 0 7px rgba(250, 204, 21, 0.8));
-      animation: flowDash 0.65s linear infinite;
-    }
-
-    .cable-offline {
-      stroke: #ef4444 !important;
-      stroke-dasharray: 4 6 !important;
-      filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.5)) !important;
-      animation: none !important;
-      opacity: 0.7;
-    }
-
-    .paused .cable-lan,
-    .paused .cable-fiber,
-    .paused .roadmap-line::after,
-    .paused .roadmap-step.active-pulse .roadmap-dot {
-      animation-play-state: paused !important;
-    }
-
-    .peak-load .cable-lan {
-      animation-duration: 0.35s !important;
-    }
-
-    .peak-load .cable-fiber {
-      animation-duration: 0.28s !important;
-    }
-
-    .peak-load .roadmap-line::after {
-      animation-duration: 0.55s !important;
-    }
-
-    @keyframes flowDash {
-      to {
-        stroke-dashoffset: -28;
-      }
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    @keyframes blinkFast {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.15; }
-    }
-
-    /* 3x2 Node Grid */
-    .nodes-grid {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 78px 46px;
-      align-items: end;
-    }
-
-    /* Right-to-left placement for Row 2 */
-    #node-mc-b { grid-column: 3; grid-row: 2; }
-    #node-ramesh { grid-column: 2; grid-row: 2; }
-    #node-ananya { grid-column: 1; grid-row: 2; }
-
-    /* Hardware Card */
-    .node-card {
-      position: relative;
-      background: linear-gradient(180deg, #212b3d 0%, #151c27 100%);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 14px 16px 12px;
-      cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      user-select: none;
-    }
-
-    .node-card:hover {
-      border-color: #475569;
-      transform: translateY(-2px);
-    }
-
-    .node-card.selected {
-      border-color: var(--accent-blue);
-      box-shadow:
-        0 0 0 2px rgba(56, 189, 248, 0.25),
-        0 0 22px rgba(56, 189, 248, 0.35),
-        0 10px 24px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Antennas */
-    .antennas {
-      position: absolute;
-      top: -28px;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: space-evenly;
-      padding: 0 22px;
-      pointer-events: none;
-    }
-
-    .antenna {
-      width: 6px;
-      height: 28px;
-      background: linear-gradient(90deg, #1e293b, #475569, #1e293b);
-      border-radius: 4px 4px 0 0;
-      border: 1px solid #0f172a;
-      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.4);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 10px;
-    }
-
-    .device-name {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .device-role {
-      font-size: 0.7rem;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-top: 2px;
-    }
-
-    .device-ip {
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-      font-size: 0.72rem;
-      color: var(--accent-blue);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 3px 7px;
-      border-radius: 5px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-    }
-
-    .node-card.offline .device-ip {
-      color: #f87171;
-      background: rgba(239, 68, 68, 0.1);
-      border-color: rgba(239, 68, 68, 0.3);
-    }
-
-    /* Hardware Front Bezel */
-    .hardware-bezel {
-      background: #0d121a;
-      border: 1px solid #263145;
-      border-radius: 6px;
-      padding: 9px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    /* LEDs */
-    .led-bank {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .led-unit {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .led {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #334155;
-      transition: all 0.25s ease;
-    }
-
-    .led.green {
-      background: var(--accent-green);
-      box-shadow: 0 0 6px var(--accent-green);
-    }
-
-    .led.green.blink {
-      animation: blink 1.2s infinite;
-    }
-
-    .led.blue {
-      background: var(--accent-blue);
-      box-shadow: 0 0 6px var(--accent-blue);
-    }
-
-    .led.blue.blink {
-      animation: blinkFast 0.8s infinite;
-    }
-
-    .led.yellow {
-      background: var(--accent-yellow);
-      box-shadow: 0 0 6px var(--accent-yellow);
-    }
-
-    .led.red {
-      background: var(--accent-red);
-      box-shadow: 0 0 7px var(--accent-red);
-    }
-
-    .led-label {
-      font-size: 0.55rem;
-      color: var(--text-muted);
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    /* Ports */
-    .port-bank {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .port {
-      width: 18px;
-      height: 15px;
-      background: #070a0f;
-      border-radius: 2px;
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 2px;
-    }
-
-    .port::after {
-      content: "";
-      width: 10px;
-      height: 2px;
-      background: #334155;
-    }
-
-    .port.rj45-yellow {
-      border: 1.5px solid var(--accent-yellow);
-      box-shadow: inset 0 0 4px rgba(234, 179, 8, 0.25);
-    }
-
-    .port.rj45-green {
-      border: 1.5px solid var(--accent-green);
-      box-shadow: inset 0 0 4px rgba(34, 197, 94, 0.25);
-    }
-
-    .port.sc-fiber {
-      width: 16px;
-      height: 16px;
-      border: 1.5px solid var(--accent-blue);
-      box-shadow: inset 0 0 5px rgba(56, 189, 248, 0.35);
-    }
-
-    .port.sc-fiber::after {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-      margin-bottom: 3px;
-    }
-
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-    }
-
-    .speed-pill {
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-weight: 700;
-      color: #4ade80;
-    }
-
-    .node-card.offline .speed-pill {
-      color: #f87171;
-    }
-
-    /* =========================================
-       NEW: Animated Signal Path Roadmap Strip
-       ========================================= */
-    .roadmap-panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 18px 24px 22px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-    }
-
-    .roadmap-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .roadmap-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .roadmap-title::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-      box-shadow: 0 0 8px var(--accent-blue);
-    }
-
-    .roadmap-subtitle {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
-
-    .roadmap-track {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0;
-      overflow-x: auto;
-      padding: 6px 2px 4px;
-    }
-
-    .roadmap-step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      min-width: 92px;
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    .roadmap-step:hover {
-      transform: translateY(-2px);
-    }
-
-    .roadmap-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #1e293b;
-      border: 2px solid var(--accent-blue);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      transition: all 0.25s ease;
-      position: relative;
-      z-index: 2;
-    }
-
-    .roadmap-step.selected .roadmap-dot {
-      background: var(--accent-blue);
-      color: #0b0f16;
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 0 14px rgba(56, 189, 248, 0.75);
-    }
-
-    .roadmap-step.fiber-node .roadmap-dot {
-      border-color: var(--accent-fiber);
-    }
-
-    .roadmap-step.fiber-node.selected .roadmap-dot {
-      background: var(--accent-fiber);
-      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.25), 0 0 14px rgba(250, 204, 21, 0.75);
-    }
-
-    .roadmap-step.active-pulse .roadmap-dot {
-      animation: nodePing 2.4s infinite;
-    }
-
-    .roadmap-step.offline .roadmap-dot {
-      border-color: var(--accent-red);
-      background: rgba(239, 68, 68, 0.18);
-      color: #f87171;
-      animation: none !important;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
-    }
-
-    .roadmap-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-align: center;
-      white-space: nowrap;
-      transition: color 0.2s;
-    }
-
-    .roadmap-step.selected .roadmap-label {
-      color: var(--text-primary);
-    }
-
-    .roadmap-step.offline .roadmap-label {
-      color: #f87171;
-    }
-
-    .roadmap-line {
-      flex: 1;
-      height: 3px;
-      min-width: 28px;
-      background: rgba(56, 189, 248, 0.25);
-      border-radius: 999px;
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-
-    .roadmap-line::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -40%;
-      width: 40%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
-      animation: roadmapFlow 1.4s linear infinite;
-    }
-
-    .roadmap-line.fiber {
-      background: rgba(250, 204, 21, 0.25);
-    }
-
-    .roadmap-line.fiber::after {
-      background: linear-gradient(90deg, transparent, var(--accent-fiber), transparent);
-    }
-
-    .roadmap-line.offline {
-      background: rgba(239, 68, 68, 0.35);
-    }
-
-    .roadmap-line.offline::after {
-      display: none;
-    }
-
-    @keyframes roadmapFlow {
-      0% { left: -40%; }
-      100% { left: 100%; }
-    }
-
-    @keyframes nodePing {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-    }
-
-    /* Telemetry & Controls Panel */
-    .telemetry-panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 20px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    .readout-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .readout-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 14px 18px;
-    }
-
-    .readout-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .readout-value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      font-family: "SFMono-Regular", Consolas, monospace;
-    }
-
-    .readout-value.speed {
-      color: var(--accent-green);
-    }
-
-    .readout-value.speed.offline {
-      color: var(--accent-red);
-    }
-
-    .controls-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .control-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .control-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .device-select {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
-      min-width: 210px;
-      transition: border-color 0.2s;
-    }
-
-    .device-select:focus,
-    .device-select:hover {
-      border-color: var(--accent-blue);
-    }
-
-    .toggle-pills {
-      display: inline-flex;
-      background: #0d121a;
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 4px;
-      gap: 4px;
-    }
-
-    .pill-btn {
-      background: transparent;
-      color: var(--text-secondary);
-      border: none;
-      border-radius: 999px;
-      padding: 7px 16px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .pill-btn:hover {
-      color: var(--text-primary);
-    }
-
-    .pill-btn.active {
-      background: var(--accent-blue);
-      color: #0b0f16;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
-    }
-
-    .pill-btn.active.link-test {
-      background: var(--accent-red);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
-    }
-
-    .pill-btn.active.peak-load {
-      background: var(--accent-yellow);
-      color: #0b0f16;
-      box-shadow: 0 0 12px rgba(234, 179, 8, 0.45);
-    }
-
-    /* Responsive */
-    @media (max-width: 860px) {
-      .nodes-grid {
-        grid-template-columns: 1fr;
-        gap: 48px;
-      }
-
-      #node-mc-b,
-      #node-ramesh,
-      #node-ananya {
-        grid-column: auto;
-        grid-row: auto;
-      }
-
-      .readout-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SP FiberX — ISP Manager</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="./IMG_20261222_011330.png" />
+  <link rel="apple-touch-icon" href="./IMG_20261222_011330.png" />
+  <meta name="theme-color" content="#0f172a" />
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="header">
-      <div class="brand">
-        <div class="brand-icon">SP</div>
-        <div class="brand-title">
-          <h1>SP FiberX</h1>
-          <p>FTTH Network Server Roadmap &amp; Live Topology Monitor</p>
-        </div>
-      </div>
-      <div class="system-badge" id="system-status-badge">
-        <span class="pulse-dot"></span>
-        <span id="system-status-text">All Links Operational</span>
-      </div>
-    </header>
-
-    <!-- Network Diagram Canvas -->
-    <main class="canvas-wrapper" id="diagram-canvas">
-      <svg id="network-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-
-      <div class="canvas-topbar">
-        <div class="legend-bar">
-          <div class="legend-item">
-            <span class="legend-dot green"></span>
-            <span>Power / Link</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-dot yellow"></span>
-            <span>Optical Fiber</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-dot blue"></span>
-            <span>Gigabit Ethernet</span>
-          </div>
-        </div>
-
-        <button class="play-pause-btn" id="play-pause-btn" type="button" aria-label="Toggle animation">
-          <svg id="play-pause-icon" viewBox="0 0 24 24">
-            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-          </svg>
-          <span id="play-pause-text">Pause</span>
-        </button>
-      </div>
-
-      <div class="nodes-grid">
-        <!-- Row 1: Left to Right -->
-        <div class="node-card selected" id="node-onu" data-id="onu">
-          <div class="card-header">
-            <div>
-              <div class="device-name">Digisol ONU</div>
-              <div class="device-role">FTTH Gateway</div>
-            </div>
-            <div class="device-ip">192.168.1.1</div>
-          </div>
-          <div class="hardware-bezel">
-            <div class="led-bank">
-              <div class="led-unit"><span class="led green"></span><span class="led-label">PWR</span></div>
-              <div class="led-unit"><span class="led green blink"></span><span class="led-label">PON</span></div>
-              <div class="led-unit"><span class="led blue blink"></span><span class="led-label">LAN</span></div>
-            </div>
-            <div class="port-bank">
-              <div class="port sc-fiber" title="SC Optical Fiber In"></div>
-              <div class="port rj45-yellow" title="RJ45 LAN 1"></div>
-              <div class="port rj45-green" title="RJ45 LAN 2"></div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>Uplink: GPON</span>
-            <span class="speed-pill" id="speed-onu">92.0 Mbps</span>
-          </div>
-        </div>
-
-        <div class="node-card" id="node-dlink" data-id="dlink">
-          <div class="antennas">
-            <div class="antenna"></div>
-            <div class="antenna"></div>
-            <div class="antenna"></div>
-            <div class="antenna"></div>
-          </div>
-          <div class="card-header">
-            <div>
-              <div class="device-name">D-Link R15</div>
-              <div class="device-role">Core Wi-Fi 6 Router</div>
-            </div>
-            <div class="device-ip">192.168.1.254</div>
-          </div>
-          <div class="hardware-bezel">
-            <div class="led-bank">
-              <div class="led-unit"><span class="led green"></span><span class="led-label">PWR</span></div>
-              <div class="led-unit"><span class="led blue blink"></span><span class="led-label">NET</span></div>
-              <div class="led-unit"><span class="led green blink"></span><span class="led-label">5G</span></div>
-            </div>
-            <div class="port-bank">
-              <div class="port rj45-green" title="WAN Port"></div>
-              <div class="port rj45-yellow" title="LAN 1"></div>
-              <div class="port rj45-yellow" title="LAN 2"></div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>4x High-Gain Ant.</span>
-            <span class="speed-pill" id="speed-dlink">92.0 Mbps</span>
-          </div>
-        </div>
-
-        <div class="node-card" id="node-mc-a" data-id="mc-a">
-          <div class="card-header">
-            <div>
-              <div class="device-name">Media Conv A</div>
-              <div class="device-role">L2 Bridge (TX)</div>
-            </div>
-            <div class="device-ip">L2 Bridge</div>
-          </div>
-          <div class="hardware-bezel">
-            <div class="led-bank">
-              <div class="led-unit"><span class="led green"></span><span class="led-label">PWR</span></div>
-              <div class="led-unit"><span class="led yellow blink" id="led-mca-fx"></span><span class="led-label">FX</span></div>
-              <div class="led-unit"><span class="led blue blink"></span><span class="led-label">TP</span></div>
-            </div>
-            <div class="port-bank">
-              <div class="port rj45-green" title="Gigabit RJ45"></div>
-              <div class="port sc-fiber" title="SC Optical Fiber Out"></div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>1310nm Single-Mode</span>
-            <span class="speed-pill" id="speed-mc-a">92.0 Mbps</span>
-          </div>
-        </div>
-
-        <!-- Row 2: Right to Left Flow -->
-        <div class="node-card" id="node-mc-b" data-id="mc-b">
-          <div class="card-header">
-            <div>
-              <div class="device-name">Media Conv B</div>
-              <div class="device-role">L2 Bridge (RX)</div>
-            </div>
-            <div class="device-ip">L2 Bridge</div>
-          </div>
-          <div class="hardware-bezel">
-            <div class="led-bank">
-              <div class="led-unit"><span class="led green"></span><span class="led-label">PWR</span></div>
-              <div class="led-unit"><span class="led yellow blink"></span><span class="led-label">FX</span></div>
-              <div class="led-unit"><span class="led blue blink"></span><span class="led-label">TP</span></div>
-            </div>
-            <div class="port-bank">
-              <div class="port sc-fiber" title="SC Optical Fiber In"></div>
-              <div class="port rj45-green" title="Gigabit RJ45"></div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>1550nm Single-Mode</span>
-            <span class="speed-pill" id="speed-mc-b">92.0 Mbps</span>
-          </div>
-        </div>
-
-        <div class="node-card" id="node-ramesh" data-id="ramesh">
-          <div class="antennas">
-            <div class="antenna"></div>
-            <div class="antenna"></div>
-          </div>
-          <div class="card-header">
-            <div>
-              <div class="device-name">Ramesh Das</div>
-              <div class="device-role">Subscriber Node</div>
-            </div>
-            <div class="device-ip">192.168.1.101</div>
-          </div>
-          <div class="hardware-bezel">
-            <div class="led-bank">
-              <div class="led-unit"><span class="led green"></span><span class="led-label">PWR</span></div>
-              <div class="led-unit"><span class="led green blink"></span><span class="led-label">WLAN</span></div>
-              <div class="led-unit"><span class="led blue blink"></span><span class="led-label">LAN</span></div>
-            </div>
-            <div class="port-bank">
-              <div class="port rj45-green" title="WAN Port"></div>
-              <div class="port rj45-yellow" title="LAN 1"></div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>2x External Ant.</span>
-            <span class="speed-pill" id="speed-ramesh">55.0 Mbps</span>
-          </div>
-        </div>
-
-        <div class="node-card" id="node-ananya" data-id="ananya">
-          <div class="antennas">
-            <div class="antenna"></div>
-            <div class="antenna"></div>
-          </div>
-          <div class="card-header">
-            <div>
-              <div class="device-name">Ananya Roy</div>
-              <div class="device-role">Subscriber Node</div>
-            </div>
-            <div class="device-ip">192.168.1.102</div>
-          </div>
-          <div class="hardware-bezel">
-            <div class="led-bank">
-              <div class="led-unit"><span class="led green"></span><span class="led-label">PWR</span></div>
-              <div class="led-unit"><span class="led green blink"></span><span class="led-label">WLAN</span></div>
-              <div class="led-unit"><span class="led blue blink"></span><span class="led-label">LAN</span></div>
-            </div>
-            <div class="port-bank">
-              <div class="port rj45-green" title="WAN Port"></div>
-              <div class="port rj45-yellow" title="LAN 1"></div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>2x External Ant.</span>
-            <span class="speed-pill" id="speed-ananya">37.0 Mbps</span>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- NEW: Animated Signal Path Roadmap -->
-    <section class="roadmap-panel" id="roadmap-panel">
-      <div class="roadmap-header">
-        <div class="roadmap-title">Live Signal Path Roadmap</div>
-        <div class="roadmap-subtitle" id="roadmap-status-note">End-to-End Fiber &amp; Gigabit LAN Propagation Active</div>
-      </div>
-      <div class="roadmap-track">
-        <div class="roadmap-step selected active-pulse" data-id="onu">
-          <div class="roadmap-dot">1</div>
-          <div class="roadmap-label">Digisol ONU</div>
-        </div>
-        <div class="roadmap-line" data-link="onu-dlink"></div>
-
-        <div class="roadmap-step" data-id="dlink">
-          <div class="roadmap-dot">2</div>
-          <div class="roadmap-label">D-Link R15</div>
-        </div>
-        <div class="roadmap-line" data-link="dlink-mca"></div>
-
-        <div class="roadmap-step fiber-node" data-id="mc-a">
-          <div class="roadmap-dot">3</div>
-          <div class="roadmap-label">Media Conv A</div>
-        </div>
-        <div class="roadmap-line fiber" data-link="fiber"></div>
-
-        <div class="roadmap-step fiber-node" data-id="mc-b">
-          <div class="roadmap-dot">4</div>
-          <div class="roadmap-label">Media Conv B</div>
-        </div>
-        <div class="roadmap-line" data-link="mcb-ramesh"></div>
-
-        <div class="roadmap-step" data-id="ramesh">
-          <div class="roadmap-dot">5</div>
-          <div class="roadmap-label">Ramesh Das</div>
-        </div>
-        <div class="roadmap-line" data-link="ramesh-ananya"></div>
-
-        <div class="roadmap-step" data-id="ananya">
-          <div class="roadmap-dot">6</div>
-          <div class="roadmap-label">Ananya Roy</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Telemetry & Controls Panel -->
-    <section class="telemetry-panel">
-      <div class="readout-grid">
-        <div class="readout-card">
-          <div class="readout-label">Selected Node</div>
-          <div class="readout-value" id="readout-name">Digisol ONU</div>
-        </div>
-        <div class="readout-card">
-          <div class="readout-label">Router / AP IP</div>
-          <div class="readout-value" id="readout-ip">192.168.1.1</div>
-        </div>
-        <div class="readout-card">
-          <div class="readout-label">Live Speed</div>
-          <div class="readout-value speed" id="readout-speed">92.0 Mbps</div>
-        </div>
-      </div>
-
-      <div class="controls-row">
-        <div class="control-group">
-          <label for="device-select">Inspect Device</label>
-          <select id="device-select" class="device-select">
-            <option value="onu">Digisol ONU (192.168.1.1)</option>
-            <option value="dlink">D-Link R15 (192.168.1.254)</option>
-            <option value="mc-a">Media Conv A (L2 Bridge)</option>
-            <option value="mc-b">Media Conv B (L2 Bridge)</option>
-            <option value="ramesh">Ramesh Das (192.168.1.101)</option>
-            <option value="ananya">Ananya Roy (192.168.1.102)</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <label>Traffic Load</label>
-          <div class="toggle-pills" role="group" aria-label="Traffic Load Mode">
-            <button type="button" class="pill-btn active" data-mode="normal">Normal</button>
-            <button type="button" class="pill-btn" data-mode="peak">Peak Load</button>
-            <button type="button" class="pill-btn" data-mode="link-test">Link Test</button>
-          </div>
-        </div>
-      </div>
-    </section>
+  <!-- LOADING SPLASH SCREEN -->
+  <div id="splash" class="splash">
+    <div class="splash-card">
+      <img src="./IMG_20261222_011330.png" alt="SP FiberX" class="splash-logo"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="logo-fallback splash-fallback" style="display:none;">SP</div>
+      <h2 class="splash-title">SP FiberX</h2>
+      <p class="splash-sub">FTTH Broadband • Suman Patra</p>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+      <p class="splash-status">Loading operations console...</p>
+      <button type="button" class="btn-secondary" style="margin-top:14px" onclick="hideSplash()">Skip</button>
+    </div>
   </div>
 
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="menu-btn" aria-label="Toggle menu" onclick="toggleMenu()">☰</button>
+      <div class="brand">
+        <img src="./IMG_20261222_011330.png" alt="SP FiberX" class="logo-img"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+        <span class="logo-fallback" style="display:none;">SP</span>
+        <div>
+          <div class="brand-name">SP FiberX</div>
+          <div class="brand-page" id="currentPageTitle">Admin</div>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="sessionLabel" class="session-pill"></span>
+      <button id="authBtn" class="btn-secondary" onclick="openLogin()">Login</button>
+    </div>
+  </header>
+
+  <!-- SLIDE-OUT TOGGLE MENU -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeMenu()"></div>
+  <aside id="drawer" class="drawer" aria-label="Navigation menu">
+    <div class="drawer-head">
+      <strong>Navigation</strong>
+      <button type="button" class="btn-ghost" onclick="closeMenu()">✕</button>
+    </div>
+    <nav id="nav" class="drawer-nav"></nav>
+  </aside>
+
+  <main>
+    <!-- ADMIN -->
+    <section id="tab-admin" class="grid">
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Real-Time Data Usage</h3>
+          <div id="liveUsageList" class="grid"></div>
+        </div>
+        <div class="card">
+          <h3>Client Issue Reports</h3>
+          <div id="issuesList" class="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVER ROADMAP -->
+    <section id="tab-server" class="grid hidden">
+      <div class="card">
+        <h3>Fiber & AP Roadmap</h3>
+        <div class="topo">
+          <div class="node">
+            <strong>Digisol ONU</strong>
+            <div class="muted">Home Fiber In</div>
+            <button class="btn-secondary" onclick="openRouter('Digisol ONU', state.coreRouters.onu)">Open Admin</button>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>D-Link R15</strong>
+            <div class="muted">Main Router</div>
+            <button class="btn-secondary" onclick="openRouter('D-Link R15', state.coreRouters.r15)">Open Admin</button>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Media Conv A</strong>
+            <div class="muted">TX Fiber</div>
+          </div>
+          <div class="arrow">═▶</div>
+          <div class="node">
+            <strong>Media Conv B</strong>
+            <div class="muted">RX Side</div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="node">
+            <strong>Client APs</strong>
+            <div class="muted"><span id="apCount">0</span> Active</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Core Router URLs</h3>
+        <div class="grid two">
+          <label>Digisol ONU URL <input id="onuUrl" /></label>
+          <label>D-Link R15 URL <input id="r15Url" /></label>
+        </div>
+        <button class="primary" style="margin-top:12px" onclick="saveCoreRouters()">Save Router URLs</button>
+      </div>
+
+      <div class="card">
+        <h3>Client Router Quick Access</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Client</th><th>Router / AP IP</th><th>Live Speed</th><th>Access</th></tr></thead>
+            <tbody id="serverClientRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section id="tab-clients" class="grid hidden">
+      <div class="card">
+        <h3>Add New Client</h3>
+        <div class="grid two">
+          <input id="cName" placeholder="Client Name" />
+          <input id="cPhone" placeholder="Phone (91...)" />
+          <input id="cPlan" placeholder="Plan (e.g. 100 Mbps)" />
+          <input id="cFee" type="number" placeholder="Monthly Fee (₹)" />
+          <input id="cRouterIp" placeholder="AP URL (http://192.168.1.50)" />
+          <input id="cUserId" placeholder="Portal ID (sp103)" />
+          <input id="cPass" placeholder="Portal Password" />
+          <select id="cStatus"><option value="due">Due</option><option value="paid">Paid</option></select>
+        </div>
+        <div class="row-actions" style="margin-top:12px">
+          <button class="primary" onclick="addClient()">Create Client</button>
+          <button class="btn-secondary" onclick="exportJson()">Export JSON</button>
+          <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
+          <input id="importFile" type="file" accept=".json" class="hidden" onchange="importJson(event)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Subscribers & Billing</h3>
+        <label class="muted">Message Language:
+          <select id="msgLang">
+            <option value="both">English + বাংলা</option>
+            <option value="en">English only</option>
+            <option value="bn">বাংলা only</option>
+          </select>
+        </label>
+        <div class="scroll" style="margin-top:10px">
+          <table>
+            <thead><tr><th>Client</th><th>Plan & Fee</th><th>Status</th><th>Login</th><th>Actions</th></tr></thead>
+            <tbody id="clientRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="tab-profile" class="grid hidden">
+      <div class="card" id="profileCard"></div>
+    </section>
+
+    <!-- USER PORTAL -->
+    <section id="tab-portal" class="grid hidden">
+      <div class="grid two">
+        <div class="card" id="portalProfile"></div>
+        <div class="card">
+          <h3>Wi-Fi Speed Test</h3>
+          <button class="primary" onclick="runSpeedTest()">Run Speed Test</button>
+          <div class="grid kpis" style="margin-top:14px">
+            <div class="stat-box"><div class="muted">Download</div><div class="kpi-val" id="spDown">—</div></div>
+            <div class="stat-box"><div class="muted">Upload</div><div class="kpi-val" id="spUp">—</div></div>
+            <div class="stat-box"><div class="muted">Ping</div><div class="kpi-val" id="spPing">—</div></div>
+            <div class="stat-box"><div class="muted">Packet Loss</div><div class="kpi-val" id="spLoss">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Report Issue to Admin</h3>
+        <textarea id="issueText" rows="3" placeholder="Slow speed, LOS red light, AP reboot needed..."></textarea>
+        <button class="primary" style="margin-top:10px" onclick="submitIssue()">Send Report</button>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="tab-contact" class="grid hidden">
+      <div class="card">
+        <h3>Contact — SP FiberX</h3>
+        <p><strong>Contact Person:</strong> Suman Patra</p>
+        <p><strong>Phone / WhatsApp:</strong> <a href="tel:+919883665402">+919883665402</a></p>
+        <p><strong>Email:</strong> <a href="mailto:info.spfiberx@gmail.com">info.spfiberx@gmail.com</a></p>
+        <div class="row-actions">
+          <a href="https://wa.me/919883665402" target="_blank"><button class="ok">WhatsApp</button></a>
+          <a href="sms:+919883665402"><button class="btn-secondary">Send SMS</button></a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="thanks-footer">
+      <p><strong>Thank you for choosing SP FiberX FTTH Broadband.</strong></p>
+      <p class="bn">SP FiberX-এর সাথে থাকার জন্য ধন্যবাদ।</p>
+      <p class="muted">Suman Patra • +919883665402 • info.spfiberx@gmail.com</p>
+    </footer>
+  </main>
+
+  <!-- ROUTER MODAL -->
+  <div id="routerModal" class="modal-bg" onclick="if(event.target===this)closeModal('routerModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="routerModalTitle">Router Admin</h3>
+        <button class="btn-ghost" onclick="closeModal('routerModal')">Close</button>
+      </div>
+      <p class="muted">If blank due to HTTPS or router headers, open externally.</p>
+      <a id="routerDirectLink" target="_blank"><button class="primary">Open Externally</button></a>
+      <iframe id="routerFrame" class="router-frame"></iframe>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div id="loginModal" class="modal-bg" onclick="if(event.target===this)closeModal('loginModal')">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-head">
+        <h3>Sign In</h3>
+        <button class="btn-ghost" onclick="closeModal('loginModal')">Close</button>
+      </div>
+      <p class="muted">Admin: <code>admin</code> / <code>admin123</code></p>
+      <div class="grid">
+        <input id="loginId" placeholder="User or Admin ID" />
+        <input id="loginPass" type="password" placeholder="Password" />
+        <button class="primary" onclick="doLogin()">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="ui.js"></script>
+  <script src="app.js"></script>
   <script>
-    const nodesData = {
-      "onu": {
-        name: "Digisol ONU",
-        ip: "192.168.1.1",
-        normalSpeed: 92.0,
-        peakSpeed: 148.5,
-        downstream: false
-      },
-      "dlink": {
-        name: "D-Link R15",
-        ip: "192.168.1.254",
-        normalSpeed: 92.0,
-        peakSpeed: 148.5,
-        downstream: false
-      },
-      "mc-a": {
-        name: "Media Conv A",
-        ip: "L2 Bridge",
-        normalSpeed: 92.0,
-        peakSpeed: 148.5,
-        downstream: false
-      },
-      "mc-b": {
-        name: "Media Conv B",
-        ip: "L2 Bridge",
-        normalSpeed: 92.0,
-        peakSpeed: 148.5,
-        downstream: true
-      },
-      "ramesh": {
-        name: "Ramesh Das",
-        ip: "192.168.1.101",
-        normalSpeed: 55.0,
-        peakSpeed: 88.4,
-        downstream: true
-      },
-      "ananya": {
-        name: "Ananya Roy",
-        ip: "192.168.1.102",
-        normalSpeed: 37.0,
-        peakSpeed: 60.1,
-        downstream: true
+    function hideSplash() {
+      const s = document.getElementById("splash");
+      if (s && !s.classList.contains("splash-hide")) {
+        s.classList.add("splash-hide");
       }
-    };
-
-    const connections = [
-      { from: "node-onu", to: "node-dlink", type: "lan" },
-      { from: "node-dlink", to: "node-mc-a", type: "lan" },
-      { from: "node-mc-a", to: "node-mc-b", type: "fiber" },
-      { from: "node-mc-b", to: "node-ramesh", type: "lan" },
-      { from: "node-ramesh", to: "node-ananya", type: "lan" }
-    ];
-
-    let selectedId = "onu";
-    let currentMode = "normal";
-    let isPlaying = true;
-
-    const canvas = document.getElementById("diagram-canvas");
-    const roadmapPanel = document.getElementById("roadmap-panel");
-    const roadmapStatusNote = document.getElementById("roadmap-status-note");
-    const svg = document.getElementById("network-svg");
-    const deviceSelect = document.getElementById("device-select");
-    const readoutName = document.getElementById("readout-name");
-    const readoutIp = document.getElementById("readout-ip");
-    const readoutSpeed = document.getElementById("readout-speed");
-    const playPauseBtn = document.getElementById("play-pause-btn");
-    const playPauseText = document.getElementById("play-pause-text");
-    const playPauseIcon = document.getElementById("play-pause-icon");
-    const statusBadge = document.getElementById("system-status-badge");
-    const statusText = document.getElementById("system-status-text");
-
-    function getNodeCenter(id) {
-      const el = document.getElementById(id);
-      const canvasRect = canvas.getBoundingClientRect();
-      const rect = el.getBoundingClientRect();
-      return {
-        x: rect.left - canvasRect.left + rect.width / 2,
-        y: rect.top - canvasRect.top + rect.height / 2
-      };
     }
-
-    function drawConnections() {
-      const svgNS = "http://www.w3.org/2000/svg";
-      svg.innerHTML = "";
-
-      const isLinkCut = currentMode === "link-test";
-      const packetDur = currentMode === "peak" ? "0.75s" : "1.6s";
-
-      connections.forEach((conn, idx) => {
-        const p1 = getNodeCenter(conn.from);
-        const p2 = getNodeCenter(conn.to);
-        const d = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
-
-        // Background shadow track
-        const bgPath = document.createElementNS(svgNS, "path");
-        bgPath.setAttribute("d", d);
-        bgPath.setAttribute("class", "cable-bg");
-        svg.appendChild(bgPath);
-
-        // Foreground animated cable
-        const path = document.createElementNS(svgNS, "path");
-        path.setAttribute("d", d);
-        path.setAttribute("id", `cable-path-${idx}`);
-        let cls = conn.type === "fiber" ? "cable-fiber" : "cable-lan";
-        const isOfflineSeg = isLinkCut && (conn.type === "fiber" || conn.from === "node-mc-b" || conn.from === "node-ramesh");
-        if (isOfflineSeg) {
-          cls += " cable-offline";
-        }
-        path.setAttribute("class", cls);
-        svg.appendChild(path);
-
-        // Glowing traveling packet dot along active paths
-        if (!isOfflineSeg && isPlaying) {
-          const dot = document.createElementNS(svgNS, "circle");
-          dot.setAttribute("r", conn.type === "fiber" ? "4.5" : "3.5");
-          dot.setAttribute("fill", conn.type === "fiber" ? "#fef08a" : "#bae6fd");
-          dot.style.filter = conn.type === "fiber"
-            ? "drop-shadow(0 0 6px #facc15)"
-            : "drop-shadow(0 0 6px #38bdf8)";
-
-          const animateMotion = document.createElementNS(svgNS, "animateMotion");
-          animateMotion.setAttribute("dur", packetDur);
-          animateMotion.setAttribute("repeatCount", "indefinite");
-          animateMotion.setAttribute("begin", `${idx * 0.2}s`);
-
-          const mpath = document.createElementNS(svgNS, "mpath");
-          mpath.setAttribute("href", `#cable-path-${idx}`);
-          animateMotion.appendChild(mpath);
-          dot.appendChild(animateMotion);
-          svg.appendChild(dot);
-        }
-
-        // Fiber cut X marker between Media Conv A and B
-        if (isLinkCut && conn.type === "fiber") {
-          const midX = (p1.x + p2.x) / 2;
-          const midY = (p1.y + p2.y) / 2;
-          const g = document.createElementNS(svgNS, "g");
-
-          const circle = document.createElementNS(svgNS, "circle");
-          circle.setAttribute("cx", midX);
-          circle.setAttribute("cy", midY);
-          circle.setAttribute("r", "12");
-          circle.setAttribute("fill", "#7f1d1d");
-          circle.setAttribute("stroke", "#ef4444");
-          circle.setAttribute("stroke-width", "2");
-          g.appendChild(circle);
-
-          const text = document.createElementNS(svgNS, "text");
-          text.setAttribute("x", midX);
-          text.setAttribute("y", midY + 4.5);
-          text.setAttribute("text-anchor", "middle");
-          text.setAttribute("fill", "#ffffff");
-          text.setAttribute("font-size", "12");
-          text.setAttribute("font-weight", "bold");
-          text.textContent = "✕";
-          g.appendChild(text);
-
-          svg.appendChild(g);
-        }
-      });
+    window.addEventListener("load", () => setTimeout(hideSplash, 7000));
+    setTimeout(hideSplash, 8500);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" });
     }
-
-    function getSpeedValue(id) {
-      const node = nodesData[id];
-      if (currentMode === "link-test" && node.downstream) {
-        return "0.0 Mbps (Offline)";
-      }
-      if (currentMode === "peak") {
-        return `${node.peakSpeed.toFixed(1)} Mbps`;
-      }
-      return `${node.normalSpeed.toFixed(1)} Mbps`;
-    }
-
-    function updateTelemetry() {
-      const node = nodesData[selectedId];
-      readoutName.textContent = node.name;
-      readoutIp.textContent = node.ip;
-
-      const speedStr = getSpeedValue(selectedId);
-      readoutSpeed.textContent = speedStr;
-
-      if (currentMode === "link-test" && node.downstream) {
-        readoutSpeed.classList.add("offline");
-      } else {
-        readoutSpeed.classList.remove("offline");
-      }
-
-      // Update inline card speeds
-      Object.keys(nodesData).forEach(id => {
-        const speedEl = document.getElementById(`speed-${id}`);
-        if (speedEl) {
-          speedEl.textContent = (currentMode === "link-test" && nodesData[id].downstream)
-            ? "0.0 Mbps"
-            : getSpeedValue(id);
-        }
-      });
-    }
-
-    function selectNode(id) {
-      selectedId = id;
-      deviceSelect.value = id;
-
-      document.querySelectorAll(".node-card").forEach(card => {
-        card.classList.toggle("selected", card.dataset.id === id);
-      });
-
-      document.querySelectorAll(".roadmap-step").forEach(step => {
-        const isSel = step.dataset.id === id;
-        step.classList.toggle("selected", isSel);
-        step.classList.toggle("active-pulse", isSel && !(currentMode === "link-test" && nodesData[id].downstream));
-      });
-
-      updateTelemetry();
-    }
-
-    function applyMode(mode) {
-      currentMode = mode;
-
-      // Update pill buttons
-      document.querySelectorAll(".pill-btn").forEach(btn => {
-        btn.classList.remove("active", "peak-load", "link-test");
-        if (btn.dataset.mode === mode) {
-          btn.classList.add("active");
-          if (mode === "peak") btn.classList.add("peak-load");
-          if (mode === "link-test") btn.classList.add("link-test");
-        }
-      });
-
-      // Canvas & roadmap animation speed classes
-      canvas.classList.toggle("peak-load", mode === "peak");
-      roadmapPanel.classList.toggle("peak-load", mode === "peak");
-
-      const isCut = mode === "link-test";
-      const mcAFx = document.getElementById("led-mca-fx");
-
-      if (isCut) {
-        statusBadge.classList.add("alert");
-        statusText.textContent = "Fiber Cut Detected (A ↔ B)";
-        roadmapStatusNote.textContent = "Signal Interrupted between Media Conv A & B";
-        mcAFx.className = "led red";
-      } else {
-        statusBadge.classList.remove("alert");
-        statusText.textContent = mode === "peak" ? "Peak Load Active" : "All Links Operational";
-        roadmapStatusNote.textContent = mode === "peak"
-          ? "High-Throughput Burst Mode Active"
-          : "End-to-End Fiber & Gigabit LAN Propagation Active";
-        mcAFx.className = "led yellow blink";
-      }
-
-      // Update hardware cards & LEDs
-      Object.keys(nodesData).forEach(id => {
-        const card = document.getElementById(`node-${id}`);
-        if (!card || !nodesData[id].downstream) return;
-
-        card.classList.toggle("offline", isCut);
-        const leds = card.querySelectorAll(".led");
-        leds.forEach((led, index) => {
-          if (index === 0) return; // Keep PWR green
-          if (isCut) {
-            led.dataset.origClass = led.dataset.origClass || led.className;
-            led.className = "led red";
-          } else if (led.dataset.origClass) {
-            led.className = led.dataset.origClass;
-          }
-        });
-      });
-
-      // Update roadmap step & line offline states
-      document.querySelectorAll(".roadmap-step").forEach(step => {
-        const id = step.dataset.id;
-        const down = isCut && nodesData[id].downstream;
-        step.classList.toggle("offline", down);
-        step.classList.toggle("active-pulse", id === selectedId && !down);
-      });
-
-      document.querySelectorAll(".roadmap-line").forEach(line => {
-        const link = line.dataset.link;
-        const isDownLink = isCut && (link === "fiber" || link === "mcb-ramesh" || link === "ramesh-ananya");
-        line.classList.toggle("offline", isDownLink);
-      });
-
-      drawConnections();
-      updateTelemetry();
-    }
-
-    // Event Listeners
-    document.querySelectorAll(".node-card").forEach(card => {
-      card.addEventListener("click", () => selectNode(card.dataset.id));
-    });
-
-    document.querySelectorAll(".roadmap-step").forEach(step => {
-      step.addEventListener("click", () => selectNode(step.dataset.id));
-    });
-
-    deviceSelect.addEventListener("change", (e) => selectNode(e.target.value));
-
-    document.querySelectorAll(".pill-btn").forEach(btn => {
-      btn.addEventListener("click", () => applyMode(btn.dataset.mode));
-    });
-
-    playPauseBtn.addEventListener("click", () => {
-      isPlaying = !isPlaying;
-      canvas.classList.toggle("paused", !isPlaying);
-      roadmapPanel.classList.toggle("paused", !isPlaying);
-      playPauseText.textContent = isPlaying ? "Pause" : "Play";
-      playPauseIcon.innerHTML = isPlaying
-        ? '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>'
-        : '<polygon points="6,4 20,12 6,20"></polygon>';
-      drawConnections();
-    });
-
-    window.addEventListener("resize", drawConnections);
-
-    // Initialize
-    window.addEventListener("load", () => {
-      drawConnections();
-      updateTelemetry();
-    });
-    setTimeout(drawConnections, 100);
   </script>
 </body>
 </html>
