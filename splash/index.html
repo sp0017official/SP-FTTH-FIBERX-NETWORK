@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #070b12;
-      --card: #121822;
-      --border: #253042;
+      --panel: #0b111c;
+      --border: #223149;
       --blue: #38bdf8;
       --green: #22c55e;
       --orange: #f97316;
@@ -16,110 +16,137 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    body {
+    html, body {
+      width: 100%;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 16px;
-      background: #070b12;
+      background: var(--bg);
       color: var(--text);
     }
     .boot-shell {
-      width: min(560px, 100%);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px;
+      background: var(--bg);
     }
     .screen {
       position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       background:
         linear-gradient(to right, rgba(56,189,248,0.06) 1px, transparent 1px) 0 0 / 20px 20px,
         linear-gradient(to bottom, rgba(56,189,248,0.06) 1px, transparent 1px) 0 0 / 20px 20px,
-        #080e19;
-      border: 1px solid #1e2d42;
-      border-radius: 10px;
-      padding: 14px;
+        var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
       overflow: hidden;
     }
-    .head { text-align: center; margin-bottom: 14px; }
-    .head h1 { font-size: 1.05rem; color: var(--blue); letter-spacing: 0.4px; }
-    .head p { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .head { text-align: center; padding-right: 40px; padding-left: 40px; margin-bottom: 14px; }
+    .head h1 { font-size: 1.1rem; color: var(--blue); letter-spacing: 0.4px; }
+    .head p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .pause-btn {
       position: absolute; top: 12px; right: 12px;
-      width: 34px; height: 34px; border-radius: 50%;
-      background: rgba(15,23,42,0.85); color: var(--text);
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(15,23,42,0.9); color: var(--text);
       border: 1px solid var(--border); cursor: pointer; font-weight: 700;
     }
     .topo-row {
       display: grid;
-      grid-template-columns: 1.15fr 0.75fr 0.75fr 1.2fr;
-      gap: 10px;
-      align-items: end;
+      grid-template-columns: minmax(0, 1.35fr) minmax(42px, 0.55fr) minmax(56px, 0.7fr) minmax(0, 1.15fr);
+      gap: 6px;
+      align-items: center;
     }
     .rack {
       border: 1.5px solid #2b4466;
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 6px;
       display: grid;
       gap: 5px;
-      background: rgba(10,18,32,0.85);
+      background: rgba(8,14,25,0.9);
+      min-width: 0;
     }
     .slot {
       border: 1px solid #2b4466;
-      border-radius: 4px;
-      padding: 4px 6px;
-      font-size: 0.62rem;
-      letter-spacing: -0.2px;
+      border-radius: 5px;
+      padding: 5px 6px;
+      font-size: 0.56rem;
+      letter-spacing: -0.35px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .slot.olt { border-color: var(--orange); color: #fdba74; }
-    .slot.mc { color: #93c5fd; }
+    .slot.mc { color: #93c5fd; font-size: 0.52rem; }
     .leds { display: flex; gap: 3px; margin-top: 3px; }
     .leds i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: blink 1.1s infinite; }
     .leds i.o { background: var(--orange); }
     .leds i.b { background: var(--blue); }
     .fiber-lane {
-      display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
     }
-    .fiber-lane span { font-size: 0.66rem; color: var(--orange); font-weight: 700; }
+    .fiber-lane span { font-size: 0.62rem; color: var(--orange); font-weight: 700; }
     .laser {
       width: 100%; height: 3px; border-radius: 999px;
-      background: linear-gradient(90deg, rgba(249,115,22,0.25), var(--orange), #fed7aa, var(--orange));
+      background: linear-gradient(90deg, rgba(249,115,22,0.3), var(--orange), #fed7aa, var(--orange));
       box-shadow: 0 0 10px var(--orange);
       animation: pulse 1.2s ease-in-out infinite;
     }
     .dev-box {
-      border: 1.5px solid #2b4466; border-radius: 6px; padding: 6px;
-      text-align: center; font-size: 0.65rem; background: rgba(10,18,32,0.85);
+      border: 1.5px solid #2b4466; border-radius: 7px; padding: 6px 4px;
+      text-align: center; font-size: 0.6rem; background: rgba(8,14,25,0.9);
+      white-space: nowrap;
     }
+    .right-stack { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
     .wifi-arc {
-      width: 34px; height: 18px; margin: 0 auto 4px;
-      border-top: 2px solid var(--blue); border-radius: 24px 24px 0 0;
+      width: 26px; height: 12px;
+      border-top: 2px solid var(--blue); border-radius: 20px 20px 0 0;
       animation: pulse 1.4s infinite;
     }
+    .router-chip {
+      width: 100%;
+      border: 1.5px solid var(--blue);
+      border-radius: 7px;
+      padding: 4px;
+      text-align: center;
+      font-size: 0.54rem;
+      color: #bae6fd;
+      background: rgba(14, 116, 144, 0.18);
+      white-space: nowrap;
+    }
     .laptop {
-      border: 1.5px solid var(--blue); border-radius: 6px; padding: 6px;
-      font-size: 0.58rem; line-height: 1.25; color: #7dd3fc;
-      background: rgba(10,18,32,0.92);
+      width: 100%;
+      border: 1.5px solid var(--blue); border-radius: 7px; padding: 6px 5px;
+      font-size: 0.52rem; line-height: 1.28; color: #7dd3fc;
+      background: rgba(8,14,25,0.95);
+      overflow: hidden;
     }
     .labels {
-      display: grid; grid-template-columns: 1.15fr 0.75fr 0.75fr 1.2fr;
-      gap: 10px; margin-top: 6px; font-size: 0.68rem; color: var(--muted); text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(42px, 0.55fr) minmax(56px, 0.7fr) minmax(0, 1.15fr);
+      gap: 6px; margin-top: 8px; font-size: 0.64rem; color: var(--muted); text-align: center;
+    }
+    .footer-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
     }
     .status-row {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 14px; font-size: 0.88rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.84rem;
     }
     .bar { height: 7px; border-radius: 999px; background: #263244; overflow: hidden; margin-top: 10px; }
-    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), #60a5fa); transition: width 0.2s linear; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), #60a5fa); transition: width 0.24s linear; }
     .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     .btn {
       background: #1e293b; color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 7px 14px; font-size: 0.8rem; cursor: pointer;
+      border-radius: 999px; padding: 8px 16px; font-size: 0.82rem; cursor: pointer;
     }
     .paused .leds i, .paused .laser, .paused .wifi-arc { animation-play-state: paused !important; }
     @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
@@ -143,11 +170,11 @@
           <div class="slot">TP LINK<div class="leds"><i></i><i class="b"></i><i></i></div></div>
         </div>
         <div class="fiber-lane"><span>FTTH</span><div class="laser"></div></div>
-        <div class="dev-box"><div class="leds" style="justify-content:center;margin-bottom:6px"><i></i><i class="b"></i></div>ONT</div>
-        <div>
+        <div class="dev-box"><div class="leds" style="justify-content:center;margin-bottom:5px"><i></i><i class="b"></i></div>ONT</div>
+        <div class="right-stack">
           <div class="wifi-arc"></div>
-          <div class="dev-box" style="margin-bottom:6px">WI-FI 6E</div>
-          <div class="laptop" id="logBox">BNG-AUTH OK<br>QOS-ENGINE<br>TELEMETRY SYNC<br>SYSTEM ONLINE<br>PON LOS CLR</div>
+          <div class="router-chip">WI-FI 6E AP</div>
+          <div class="laptop" id="logBox">BNG-AUTH OK<br>QOS-ENGINE<br>TELEMETRY<br>SYS ONLINE<br>PON LOS CLR</div>
         </div>
       </div>
       <div class="labels">
@@ -155,13 +182,15 @@
       </div>
     </div>
 
-    <div class="status-row">
-      <span id="statusTxt">Initializing FTTH optical link...</span>
-      <strong id="pctTxt">0%</strong>
-    </div>
-    <div class="bar"><div class="fill" id="fillBar"></div></div>
-    <div class="actions">
-      <button class="btn" onclick="replayBoot()">↻ Replay Boot</button>
+    <div class="footer-box">
+      <div class="status-row">
+        <span id="statusTxt">Initializing FTTH optical link...</span>
+        <strong id="pctTxt">0%</strong>
+      </div>
+      <div class="bar"><div class="fill" id="fillBar"></div></div>
+      <div class="actions">
+        <button class="btn" onclick="replayBoot()">↻ Replay Boot</button>
+      </div>
     </div>
   </div>
 
@@ -176,7 +205,7 @@
     ];
     function tick() {
       if (paused) return;
-      pct = Math.min(100, pct + 4);
+      pct = Math.min(100, pct + 2);
       document.getElementById("fillBar").style.width = pct + "%";
       document.getElementById("pctTxt").textContent = pct + "%";
       const cur = steps.find(s => pct <= s[0]) || steps[steps.length - 1];
@@ -188,7 +217,7 @@
       pct = 0; paused = false;
       document.getElementById("shell").classList.remove("paused");
       document.getElementById("pauseBtn").textContent = "II";
-      timer = setInterval(tick, 180);
+      timer = setInterval(tick, 240);
       tick();
     }
     function togglePause() {
