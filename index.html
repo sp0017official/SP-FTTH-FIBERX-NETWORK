@@ -229,12 +229,14 @@
   <script src="ui.js"></script>
   <script src="app.js"></script>
   <script>
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        const s = document.getElementById("splash");
-        if (s) s.classList.add("splash-hide");
-      }, 1500);
-    });
+    function hideSplash() {
+      const s = document.getElementById("splash");
+      if (s && !s.classList.contains("splash-hide")) {
+        s.classList.add("splash-hide");
+      }
+    }
+    window.addEventListener("load", () => setTimeout(hideSplash, 1400));
+    setTimeout(hideSplash, 3000);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js", { scope: "./" });
     }
