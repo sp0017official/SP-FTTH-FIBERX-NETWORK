@@ -37,6 +37,11 @@ function renderNav() {
     authBtn.removeAttribute("title");
     authBtn.textContent = "Login";
   }
+
+  const footer = document.getElementById("thanksFooter");
+  if (footer) {
+    footer.classList.toggle("hidden", isAdmin);
+  }
 }
 
 function renderAll() {
