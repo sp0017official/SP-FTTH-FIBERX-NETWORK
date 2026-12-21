@@ -1,4 +1,4 @@
-const CACHE_NAME = "sp-fiberx-v2";
+const CACHE_NAME = "sp-fiberx-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const ASSETS = [
   "./ui.js",
   "./app.js",
   "./manifest.json",
-  "./logo.png"
+  "./IMG_20261222_011330.png"
 ];
 
 self.addEventListener("install", event => {
@@ -28,6 +28,12 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    fetch(event.request)
+      .then(res => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
