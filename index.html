@@ -6,14 +6,31 @@
   <title>SP FiberX — ISP Manager</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" href="logo.png" />
-  <meta name="theme-color" content="#22d3ee" />
+  <link rel="icon" type="image/png" href="./IMG_20261222_011330.png" />
+  <link rel="apple-touch-icon" href="./IMG_20261222_011330.png" />
+  <meta name="theme-color" content="#050814" />
 </head>
 <body>
+  <!-- LOADING SPLASH SCREEN -->
+  <div id="splash" class="splash">
+    <div class="splash-card">
+      <div class="splash-ring">
+        <img src="./IMG_20261222_011330.png" alt="SP FiberX" class="splash-logo"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="logo-fallback splash-fallback" style="display:none;">⚡</div>
+      </div>
+      <h2 class="splash-title">SP <span>FiberX</span></h2>
+      <p class="splash-sub">FTTH Broadband • Powered by Suman Patra</p>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+      <p class="splash-status">Initializing network monitor...</p>
+    </div>
+  </div>
+
   <header>
     <div class="brand">
-      <img src="logo.png" alt="SP FiberX" class="logo-img" />
+      <img src="./IMG_20261222_011330.png" alt="SP FiberX" class="logo-img"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+      <span class="logo-fallback" style="display:none;">⚡</span>
       <span>SP <strong>FiberX</strong></span>
     </div>
     <nav id="nav"></nav>
@@ -25,7 +42,7 @@
 
   <main>
     <!-- ADMIN -->
-    <section id="tab-admin" class="grid">
+    <section id="tab-admin" class="grid fade-in">
       <div class="grid kpis" id="kpis"></div>
       <div class="grid two">
         <div class="card card-cyan">
@@ -40,7 +57,7 @@
     </section>
 
     <!-- SERVER ROADMAP -->
-    <section id="tab-server" class="grid hidden">
+    <section id="tab-server" class="grid hidden fade-in">
       <div class="card card-cyan">
         <h3>🌐 Fiber & AP Roadmap</h3>
         <div class="topo">
@@ -49,23 +66,23 @@
             <div class="muted">Home Fiber In</div>
             <button class="btn-cyan" onclick="openRouter('Digisol ONU', state.coreRouters.onu)">Open Admin</button>
           </div>
-          <div class="arrow">━━▶</div>
+          <div class="arrow pulse">━━▶</div>
           <div class="node node-purple">
             <strong>D-Link R15</strong>
             <div class="muted">Main Router</div>
             <button class="btn-purple" onclick="openRouter('D-Link R15', state.coreRouters.r15)">Open Admin</button>
           </div>
-          <div class="arrow">━━▶</div>
+          <div class="arrow pulse">━━▶</div>
           <div class="node node-amber">
             <strong>Media Conv A</strong>
             <div class="muted">TX Fiber</div>
           </div>
-          <div class="arrow arrow-fiber">══ Fiber ══▶</div>
+          <div class="arrow arrow-fiber pulse">══ Fiber ══▶</div>
           <div class="node node-amber">
             <strong>Media Conv B</strong>
             <div class="muted">RX Client Side</div>
           </div>
-          <div class="arrow">━━▶</div>
+          <div class="arrow pulse">━━▶</div>
           <div class="node node-green">
             <strong>Client APs</strong>
             <div class="muted"><span id="apCount">0</span> Active Routers</div>
@@ -94,7 +111,7 @@
     </section>
 
     <!-- CLIENTS -->
-    <section id="tab-clients" class="grid hidden">
+    <section id="tab-clients" class="grid hidden fade-in">
       <div class="card card-purple">
         <h3>➕ Add New Client</h3>
         <div class="grid two">
@@ -134,12 +151,12 @@
     </section>
 
     <!-- PROFILE -->
-    <section id="tab-profile" class="grid hidden">
+    <section id="tab-profile" class="grid hidden fade-in">
       <div class="card card-cyan" id="profileCard"></div>
     </section>
 
     <!-- USER PORTAL -->
-    <section id="tab-portal" class="grid hidden">
+    <section id="tab-portal" class="grid hidden fade-in">
       <div class="grid two">
         <div class="card card-green" id="portalProfile"></div>
         <div class="card card-purple">
@@ -161,7 +178,7 @@
     </section>
 
     <!-- CONTACT -->
-    <section id="tab-contact" class="grid hidden">
+    <section id="tab-contact" class="grid hidden fade-in">
       <div class="card card-green">
         <h3>📞 Contact — SP FiberX</h3>
         <p><strong>Contact Person:</strong> Suman Patra</p>
@@ -173,6 +190,13 @@
         </div>
       </div>
     </section>
+
+    <!-- THANK-YOU FOOTER -->
+    <footer class="thanks-footer">
+      <p><strong>Thank you for choosing SP FiberX FTTH Broadband!</strong></p>
+      <p class="bn">SP FiberX-এর সাথে থাকার জন্য আন্তরিক ধন্যবাদ।</p>
+      <p class="muted">Powered by Suman Patra • Support: +919883665402 • info.spfiberx@gmail.com</p>
+    </footer>
   </main>
 
   <!-- ROUTER MODAL -->
@@ -205,8 +229,14 @@
   <script src="ui.js"></script>
   <script src="app.js"></script>
   <script>
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const s = document.getElementById("splash");
+        if (s) s.classList.add("splash-hide");
+      }, 1500);
+    });
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js");
+      navigator.serviceWorker.register("./sw.js", { scope: "./" });
     }
   </script>
 </body>
