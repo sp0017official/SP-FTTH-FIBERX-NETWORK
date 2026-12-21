@@ -72,34 +72,212 @@
 
     <!-- SERVER ROADMAP -->
     <section id="tab-server" class="grid hidden">
-      <div class="card">
-        <h3>Fiber & AP Roadmap</h3>
-        <div class="topo">
-          <div class="node">
-            <strong>Digisol ONU</strong>
-            <div class="muted">Home Fiber In</div>
-            <button class="btn-secondary" onclick="openRouter('Digisol ONU', state.coreRouters.onu)">Open Admin</button>
+      <div class="card fx-roadmap-shell" id="fxRoadmapShell">
+        <div class="fx-canvas-wrapper" id="fxDiagramCanvas">
+          <svg id="fxNetworkSvg" class="fx-network-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+          <div class="fx-canvas-topbar">
+            <div class="fx-legend-bar">
+              <div class="fx-legend-item"><span class="fx-dot green"></span><span>Power / Link</span></div>
+              <div class="fx-legend-item"><span class="fx-dot yellow"></span><span>Optical Fiber</span></div>
+              <div class="fx-legend-item"><span class="fx-dot blue"></span><span>Gigabit Ethernet</span></div>
+            </div>
+
+            <div class="fx-topbar-actions">
+              <button type="button" class="btn-secondary" onclick="openRouter('Digisol ONU', state.coreRouters.onu)">ONU Admin</button>
+              <button type="button" class="btn-secondary" onclick="openRouter('D-Link R15', state.coreRouters.r15)">R15 Admin</button>
+              <button type="button" class="fx-play-btn" id="fxPlayPauseBtn" onclick="fxTogglePlay()">
+                <span id="fxPlayPauseText">Pause</span>
+              </button>
+            </div>
           </div>
-          <div class="arrow">→</div>
-          <div class="node">
-            <strong>D-Link R15</strong>
-            <div class="muted">Main Router</div>
-            <button class="btn-secondary" onclick="openRouter('D-Link R15', state.coreRouters.r15)">Open Admin</button>
+
+          <div class="fx-nodes-grid">
+            <!-- Row 1 -->
+            <div class="fx-node-card selected" id="fx-node-onu" data-id="onu" onclick="fxSelectNode('onu')">
+              <div class="fx-card-head">
+                <div><div class="fx-name">Digisol ONU</div><div class="fx-role">FTTH Gateway</div></div>
+                <div class="fx-ip">192.168.1.1</div>
+              </div>
+              <div class="fx-bezel">
+                <div class="fx-leds">
+                  <div class="fx-led-unit"><span class="fx-led green"></span><span>PWR</span></div>
+                  <div class="fx-led-unit"><span class="fx-led green blink"></span><span>PON</span></div>
+                  <div class="fx-led-unit"><span class="fx-led blue blink"></span><span>LAN</span></div>
+                </div>
+                <div class="fx-ports">
+                  <div class="fx-port sc-fiber"></div>
+                  <div class="fx-port rj45-yellow"></div>
+                  <div class="fx-port rj45-green"></div>
+                </div>
+              </div>
+              <div class="fx-card-foot">
+                <span>Uplink: GPON</span>
+                <span class="fx-speed-pill" id="fx-speed-onu">92.0 Mbps</span>
+              </div>
+            </div>
+
+            <div class="fx-node-card" id="fx-node-dlink" data-id="dlink" onclick="fxSelectNode('dlink')">
+              <div class="fx-antennas"><span></span><span></span><span></span><span></span></div>
+              <div class="fx-card-head">
+                <div><div class="fx-name">D-Link R15</div><div class="fx-role">Core Wi-Fi 6 Router</div></div>
+                <div class="fx-ip">192.168.1.254</div>
+              </div>
+              <div class="fx-bezel">
+                <div class="fx-leds">
+                  <div class="fx-led-unit"><span class="fx-led green"></span><span>PWR</span></div>
+                  <div class="fx-led-unit"><span class="fx-led blue blink"></span><span>NET</span></div>
+                  <div class="fx-led-unit"><span class="fx-led green blink"></span><span>5G</span></div>
+                </div>
+                <div class="fx-ports">
+                  <div class="fx-port rj45-green"></div>
+                  <div class="fx-port rj45-yellow"></div>
+                  <div class="fx-port rj45-yellow"></div>
+                </div>
+              </div>
+              <div class="fx-card-foot">
+                <span>4x Antennas</span>
+                <span class="fx-speed-pill" id="fx-speed-dlink">92.0 Mbps</span>
+              </div>
+            </div>
+
+            <div class="fx-node-card" id="fx-node-mc-a" data-id="mc-a" onclick="fxSelectNode('mc-a')">
+              <div class="fx-card-head">
+                <div><div class="fx-name">Media Conv A</div><div class="fx-role">L2 Bridge (TX)</div></div>
+                <div class="fx-ip">L2 Bridge</div>
+              </div>
+              <div class="fx-bezel">
+                <div class="fx-leds">
+                  <div class="fx-led-unit"><span class="fx-led green"></span><span>PWR</span></div>
+                  <div class="fx-led-unit"><span class="fx-led yellow blink" id="fx-led-mca-fx"></span><span>FX</span></div>
+                  <div class="fx-led-unit"><span class="fx-led blue blink"></span><span>TP</span></div>
+                </div>
+                <div class="fx-ports">
+                  <div class="fx-port rj45-green"></div>
+                  <div class="fx-port sc-fiber"></div>
+                </div>
+              </div>
+              <div class="fx-card-foot">
+                <span>1310nm SM</span>
+                <span class="fx-speed-pill" id="fx-speed-mc-a">92.0 Mbps</span>
+              </div>
+            </div>
+
+            <!-- Row 2 (right-to-left placement on desktop) -->
+            <div class="fx-node-card" id="fx-node-mc-b" data-id="mc-b" onclick="fxSelectNode('mc-b')">
+              <div class="fx-card-head">
+                <div><div class="fx-name">Media Conv B</div><div class="fx-role">L2 Bridge (RX)</div></div>
+                <div class="fx-ip">L2 Bridge</div>
+              </div>
+              <div class="fx-bezel">
+                <div class="fx-leds">
+                  <div class="fx-led-unit"><span class="fx-led green"></span><span>PWR</span></div>
+                  <div class="fx-led-unit"><span class="fx-led yellow blink"></span><span>FX</span></div>
+                  <div class="fx-led-unit"><span class="fx-led blue blink"></span><span>TP</span></div>
+                </div>
+                <div class="fx-ports">
+                  <div class="fx-port sc-fiber"></div>
+                  <div class="fx-port rj45-green"></div>
+                </div>
+              </div>
+              <div class="fx-card-foot">
+                <span>1550nm SM</span>
+                <span class="fx-speed-pill" id="fx-speed-mc-b">92.0 Mbps</span>
+              </div>
+            </div>
+
+            <div class="fx-node-card" id="fx-node-ramesh" data-id="ramesh" onclick="fxSelectNode('ramesh')">
+              <div class="fx-antennas"><span></span><span></span></div>
+              <div class="fx-card-head">
+                <div><div class="fx-name">Ramesh Das</div><div class="fx-role">Subscriber AP</div></div>
+                <div class="fx-ip">192.168.1.101</div>
+              </div>
+              <div class="fx-bezel">
+                <div class="fx-leds">
+                  <div class="fx-led-unit"><span class="fx-led green"></span><span>PWR</span></div>
+                  <div class="fx-led-unit"><span class="fx-led green blink"></span><span>WLAN</span></div>
+                  <div class="fx-led-unit"><span class="fx-led blue blink"></span><span>LAN</span></div>
+                </div>
+                <div class="fx-ports">
+                  <div class="fx-port rj45-green"></div>
+                  <div class="fx-port rj45-yellow"></div>
+                </div>
+              </div>
+              <div class="fx-card-foot">
+                <span><span id="apCount">2</span> APs Active</span>
+                <span class="fx-speed-pill" id="fx-speed-ramesh">55.0 Mbps</span>
+              </div>
+            </div>
+
+            <div class="fx-node-card" id="fx-node-ananya" data-id="ananya" onclick="fxSelectNode('ananya')">
+              <div class="fx-antennas"><span></span><span></span></div>
+              <div class="fx-card-head">
+                <div><div class="fx-name">Ananya Roy</div><div class="fx-role">Subscriber AP</div></div>
+                <div class="fx-ip">192.168.1.102</div>
+              </div>
+              <div class="fx-bezel">
+                <div class="fx-leds">
+                  <div class="fx-led-unit"><span class="fx-led green"></span><span>PWR</span></div>
+                  <div class="fx-led-unit"><span class="fx-led green blink"></span><span>WLAN</span></div>
+                  <div class="fx-led-unit"><span class="fx-led blue blink"></span><span>LAN</span></div>
+                </div>
+                <div class="fx-ports">
+                  <div class="fx-port rj45-green"></div>
+                  <div class="fx-port rj45-yellow"></div>
+                </div>
+              </div>
+              <div class="fx-card-foot">
+                <span>Client AP</span>
+                <span class="fx-speed-pill" id="fx-speed-ananya">37.0 Mbps</span>
+              </div>
+            </div>
           </div>
-          <div class="arrow">→</div>
-          <div class="node">
-            <strong>Media Conv A</strong>
-            <div class="muted">TX Fiber</div>
+        </div>
+
+        <!-- Live Signal Path Roadmap Panel -->
+        <div class="fx-roadmap-strip" id="fxRoadmapStrip">
+          <div class="fx-strip-head">
+            <strong>Live Signal Path Roadmap</strong>
+            <span class="muted" id="fxRoadmapNote">End-to-End Fiber &amp; Gigabit LAN Propagation Active</span>
           </div>
-          <div class="arrow">═▶</div>
-          <div class="node">
-            <strong>Media Conv B</strong>
-            <div class="muted">RX Side</div>
+          <div class="fx-track">
+            <div class="fx-step selected active-pulse" data-id="onu" onclick="fxSelectNode('onu')"><span>1</span><small>Digisol ONU</small></div>
+            <div class="fx-line" data-link="onu-dlink"></div>
+            <div class="fx-step" data-id="dlink" onclick="fxSelectNode('dlink')"><span>2</span><small>D-Link R15</small></div>
+            <div class="fx-line" data-link="dlink-mca"></div>
+            <div class="fx-step fiber" data-id="mc-a" onclick="fxSelectNode('mc-a')"><span>3</span><small>Media Conv A</small></div>
+            <div class="fx-line fiber" data-link="fiber"></div>
+            <div class="fx-step fiber" data-id="mc-b" onclick="fxSelectNode('mc-b')"><span>4</span><small>Media Conv B</small></div>
+            <div class="fx-line" data-link="mcb-ramesh"></div>
+            <div class="fx-step" data-id="ramesh" onclick="fxSelectNode('ramesh')"><span>5</span><small>Ramesh Das</small></div>
+            <div class="fx-line" data-link="ramesh-ananya"></div>
+            <div class="fx-step" data-id="ananya" onclick="fxSelectNode('ananya')"><span>6</span><small>Ananya Roy</small></div>
           </div>
-          <div class="arrow">→</div>
-          <div class="node">
-            <strong>Client APs</strong>
-            <div class="muted"><span id="apCount">0</span> Active</div>
+        </div>
+
+        <!-- Live Telemetry & Controls Panel -->
+        <div class="fx-telemetry-panel">
+          <div class="fx-readouts">
+            <div class="stat-box"><div class="muted">Selected Node</div><div class="kpi-val" id="fxReadoutName">Digisol ONU</div></div>
+            <div class="stat-box"><div class="muted">Router / AP IP</div><div class="kpi-val" id="fxReadoutIp">192.168.1.1</div></div>
+            <div class="stat-box"><div class="muted">Live Speed</div><div class="kpi-val fx-live-speed" id="fxReadoutSpeed">92.0 Mbps</div></div>
+          </div>
+          <div class="fx-controls">
+            <label class="muted">Inspect Device
+              <select id="fxDeviceSelect" onchange="fxSelectNode(this.value)">
+                <option value="onu">Digisol ONU (192.168.1.1)</option>
+                <option value="dlink">D-Link R15 (192.168.1.254)</option>
+                <option value="mc-a">Media Conv A (L2 Bridge)</option>
+                <option value="mc-b">Media Conv B (L2 Bridge)</option>
+                <option value="ramesh">Ramesh Das (192.168.1.101)</option>
+                <option value="ananya">Ananya Roy (192.168.1.102)</option>
+              </select>
+            </label>
+            <div class="fx-pills" role="group" aria-label="Traffic Load">
+              <button type="button" class="fx-pill active" data-mode="normal" onclick="fxSetMode('normal')">Normal</button>
+              <button type="button" class="fx-pill" data-mode="peak" onclick="fxSetMode('peak')">Peak Load</button>
+              <button type="button" class="fx-pill" data-mode="link-test" onclick="fxSetMode('link-test')">Link Test</button>
+            </div>
           </div>
         </div>
       </div>
