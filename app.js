@@ -1,7 +1,18 @@
+function toggleMenu() {
+  document.getElementById("drawer").classList.toggle("open");
+  document.getElementById("drawerBackdrop").classList.toggle("open");
+}
+
+function closeMenu() {
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("drawerBackdrop").classList.remove("open");
+}
+
 function switchTab(id) {
   activeTab = id;
   document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
   document.getElementById("tab-" + id).classList.remove("hidden");
+  closeMenu();
   renderNav();
   renderAll();
 }
