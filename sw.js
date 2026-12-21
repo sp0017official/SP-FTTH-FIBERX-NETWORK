@@ -1,4 +1,4 @@
-const CACHE_NAME = "sp-fiberx-v1";
+const CACHE_NAME = "sp-fiberx-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,8 @@ const ASSETS = [
   "./data.js",
   "./ui.js",
   "./app.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./logo.png"
 ];
 
 self.addEventListener("install", event => {
